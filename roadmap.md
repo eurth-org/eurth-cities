@@ -8,7 +8,7 @@ Three parts: what comes next, what each release added (newest first), and what's
 
 A new session starts here. Read `CLAUDE.md` (the brief) and `node_modules/@eurth/style/HANDBOOK.md` first; the handbook wins on everything shared.
 
-The tool is built: engine, data, content and site. `npm run check && npm run build && npm test && npm run axe` is the gate; use Node 22.23.4 or later (on Orioni's Mac: `export PATH=/opt/homebrew/bin:$PATH` for Node 26). What is left is in "Next", in order.
+The tool is built: engine, data, content and site, to the handbook as of @eurth/style 1.11 (checked on 28 November 2026). `npm run check && npm run build && npm test && npm run axe && npm run smoke` is the gate; use Node 22.23.4 or later (on Orioni's Mac: `export PATH=/opt/homebrew/bin:$PATH` for Node 26). The handbook moves: before changing anything, read it again and compare the starter in eurth-org/eurth-style, because the "Adopted" checks keep CI red until a tool has built what only it can build. What is left is in "Next", in order.
 
 ## Next
 
@@ -29,7 +29,7 @@ Ideas for later:
 - A capital outside the list (a small, purpose-built capital).
 - The picture in a tall layout of its own for the story and pin sizes, where it is now the wide picture centred on a Night ground.
 
-## 15 November 2026: built, waiting for its door (0.1.0)
+## 28 November 2026: built, waiting for its door (0.1.0)
 
 The first version. Not deployed anywhere until 13 December.
 
@@ -39,13 +39,17 @@ The first version. Not deployed anywhere until 13 December.
 - **Numbers typed your way:** "18.4 million", "18.361.225", "47,5".
 - **Hints from the real world:** what kind of country an urbanisation suits, and which real country has a largest city of about that share.
 - **Plain notes:** when the listed cities would hold more people than live in towns, how many cities fit; where the other town dwellers live.
-- **Exports:** wikitext (a `{{Largest cities}}` call for the first 20 cities, and a plain sortable table for all of them), CSV, a picture (SVG, PNG or WebP in the suite's six sizes), a written description, and the link, which holds the whole calculation in a readable, versioned query string.
+- **Save & share:** the link, which holds the whole calculation in a readable, versioned query string; the picture; a written description; Markdown; and the suite's share window.
+- **Export:** the cities as text, to read, copy or download: Markdown for the forum, wikitext (a `{{Largest cities}}` call for the first 20 cities), a plain sortable wiki table with all of them, and CSV.
+- **The picture:** a bar chart of the cities, to download as SVG, or as PNG or WebP in the suite's six sizes.
+- **Random:** a country out of the hat, with invented names; it asks before replacing your work.
 - **The profile file:** loads a nation and saves the `cities` section (inputs, settings, named cities), leaving every other section as it was.
-- **Six example countries,** one of each kind: by the sheet, a primate port, a federation of equals, a realm before industry, a planned capital, a city-state.
-- **The guide:** the rank-size rule and Zipf's law, how big the largest city is, primate cities, urbanisation by era and by region, and the countries that break the pattern, with 23 sources. **The glossary:** 30 terms.
+- **Six example countries** on a page of their own, one of each kind: by the sheet, a primate port, a federation of equals, a realm before industry, a planned capital, a city-state. Each opens in the calculator.
+- **The guide:** the rank-size rule and Zipf's law, how big the largest city is, primate cities, urbanisation by era and by region, and the countries that break the pattern, with 23 sources and eight pictures that open in the calculator. **The glossary:** 30 terms, eight with a picture.
+- **A mark of its own:** three towers in rank-size proportion (one, a half, a third), the Eurth yurt on the tallest. It is the favicon, the home-screen icon and the mark on the sharing image.
 - **Real countries:** a snapshot of 153 countries from the World Bank, refreshed with `npm run data`. Tests hold the guide's figures to it.
 - **Signature touch:** the bars grow from the left, largest first. **Easter egg:** an urbanisation of 100%.
-- **The kit:** Astro with one Svelte component on the shared shell of @eurth/style; Cloudflare Workers static assets; the suite's checks for contrast, security headers, privacy, launch secrecy and pages; axe on every page; a launch workflow for door 4 of the advent calendar.
+- **The kit:** Astro with one Svelte component on the shared shell of @eurth/style; Cloudflare Workers static assets; the suite's checks for contrast, security headers, privacy, launch secrecy, pages and adoption; axe on every page; the smoke test in real Chrome; a launch workflow for door 4 of the advent calendar.
 
 ## Not planned
 

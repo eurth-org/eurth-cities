@@ -50,7 +50,9 @@ function rows(result: Result, colors: ChartColors, fonts: ChartFonts, box: { x: 
   const step = box.height / Math.max(cities.length, 1);
   const size = Math.max(15, Math.min(26, Math.round(step * 0.5)));
   const nameWidth = Math.round(box.width * 0.3);
-  const numberWidth = Math.round(box.width * 0.2);
+  // Wide enough for the longest number in the monospaced face, so no bar can run into it.
+  const longest = Math.max(...cities.map((city) => formatNumber(city.population).length), 1);
+  const numberWidth = Math.max(Math.round(box.width * 0.2), Math.ceil(longest * size * 0.64));
   const barX = box.x + 44 + nameWidth;
   const barWidth = box.width - 44 - nameWidth - numberWidth - 16;
   const barHeight = Math.max(8, Math.min(22, Math.round(step * 0.42)));

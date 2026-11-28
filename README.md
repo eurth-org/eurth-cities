@@ -4,14 +4,14 @@
 
 How big should your cities be? Cities is a free online city population calculator for worldbuilders: give it a country's population and how many of its people live in towns, and it sizes the ten (or fifty) largest cities by the rank-size rule. It is the web version of Orioni's city population calculator, a Google Sheet that Eurth's members have used for years, and it will live at cities.eurth.org. Made by [Eurth](https://eurth.org), a worldbuilding and roleplay community since 2004.
 
-Status: built and waiting for its door. The calculator, the guide and the glossary are done and pass every check of the [Eurth tools handbook](https://style.eurth.org/handbook/); the site goes live on 13 December through the launch workflow. See the [roadmap](roadmap.md) for what's next, what each release added and what's not planned.
+Status: built and waiting for its door. The calculator, the examples, the guide and the glossary are done and pass every check of the [Eurth tools handbook](https://style.eurth.org/handbook/) as of @eurth/style 1.11; the site goes live on 13 December through the launch workflow. See the [roadmap](roadmap.md) for what's next, what each release added and what's not planned.
 
 ## Using it
 
-1. Type your country's total population and its urbanisation, the share of people who live in towns and cities. A line under the box says what kind of country that share suits.
-2. Choose a kind of country (primate city, typical, balanced), or set the largest city's share and the rank-size number yourself.
-3. Name the cities in the table, paste a list of names, or load your nation's profile file. Choose which city is the capital.
-4. Take the result away: wikitext for IIWiki, a CSV, a picture, a written description, a link that holds everything, or the profile file for the other Eurth tools.
+1. **The people.** Type your country's total population and its urbanisation, the share of people who live in towns and cities. A line under the box says what kind of country that share suits. Or press Random, or start from one of the six examples.
+2. **The shape.** Choose a kind of country (primate city, typical, balanced), or set the largest city's share and the rank-size number yourself.
+3. **The names.** Name the cities in the table, paste a list of names, or load your nation's profile file. Choose which city is the capital.
+4. **Take it away.** "Save & share" has the link that holds everything, the picture, the description, Markdown and the profile file for the other Eurth tools. "Export" writes the cities as Markdown for the forum, wikitext for IIWiki, a wiki table or a CSV.
 
 Nothing is stored anywhere: the link is the save.
 
@@ -45,8 +45,12 @@ The 28%, the power of n (1.0) and the number of cities (10, up to 50) are settin
 | The glossary | `src/content/glossary.ts` |
 | What to type for urbanisation, by era | `src/content/eras.ts` |
 | The picture: a bar chart as SVG | `src/cities/chart.ts` |
+| Markdown for the forum | `src/cities/markdown.ts` |
+| Random: a country out of the hat | `src/cities/random.ts` |
+| Cities' own mark: three towers, the Eurth yurt on the tallest | `src/assets/mark.svg` |
 | The calculator itself, a Svelte component | `src/tool/Calculator.svelte`, `src/tool/NumberField.svelte` |
-| The pages | `src/pages/` |
+| The pages: calculator, examples, guide, glossary (`_art.ts` draws their pictures at build time) | `src/pages/` |
+| Cities' lines of the footer's "With thanks" | `src/components/Thanks.astro` |
 | The site's name, address and pages | `eurth.config.mjs` |
 | Tests | `tests/` (`shell.test.js` runs the suite's shared checks on the built site) |
 
@@ -81,10 +85,10 @@ npm run dev
 Before every push, in this order (the tests read the built site):
 
 ```bash
-npm run check && npm run build && npm test && npm run axe
+npm run check && npm run build && npm test && npm run axe && npm run smoke
 ```
 
-`npm run preview` builds the site and serves it with its real headers (`wrangler dev`). `npm run images` remakes the icons and the sharing image in `public/` with the Chrome on your machine. `npm run data` refreshes the World Bank snapshot in `src/data/`; it asks the World Bank's public API, and nothing else in this repo talks to the network.
+`npm run smoke` opens the built site in real Chrome and checks what the other tests can't: nothing blocked by the security headers, nothing stored, the site open again without signal. `npm run preview` builds the site and serves it with its real headers (`wrangler dev`). `npm run images` remakes the icons and the sharing image in `public/` with the Chrome on your machine. `npm run data` refreshes the World Bank snapshot in `src/data/`; it asks the World Bank's public API, and nothing else in this repo talks to the network.
 
 ## Deployment
 

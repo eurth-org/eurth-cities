@@ -51,6 +51,19 @@ describe('the picture', () => {
     expect(widths[9]! / widths[0]!).toBeCloseTo(0.1, 2);
   });
 
+  it('keeps every bar clear of its number, in the picture and in the sharing image', () => {
+    const clear = (svg: string, glyph: number): void => {
+      const bars = [...svg.matchAll(/<rect x="(\d+)" y="\d+" width="(\d+)" height="\d+" rx="2"/g)].map((found) => Number(found[1]) + Number(found[2]));
+      const numbers = [...svg.matchAll(/<text x="(\d+)" y="\d+" text-anchor="end" font-family="[^"]*monospace" font-size="(\d+)" fill="#fcf6e1">([\d,]+)<\/text>/g)];
+      expect(numbers.length).toBe(bars.length);
+      numbers.forEach((found, i) => expect(bars[i]!, `row ${i + 1}`).toBeLessThan(Number(found[1]) - found[3]!.length * Number(found[2]) * glyph));
+    };
+    for (const s of [state(), state({ population: 1_000_000_000_000, urbanisation: 100, largestShare: 100, count: 3 }), state({ count: 50, largestShare: 15 })]) {
+      clear(draw(s), 0.6);
+      clear(barsArt(calculate(s), colors, fonts), 0.6);
+    }
+  });
+
   it('never lets a name become markup', () => {
     const svg = draw(state({ nation: 'A & "B"', names: ['<script>x</script>', 'Tom & Jerry', '"Quoted"'], count: 3 }));
     expect(svg).not.toContain('<script');

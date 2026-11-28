@@ -1,7 +1,7 @@
 ---
 // The calculator, and under it what search engines and newcomers both want: what it is, how
 // it works, and answers to the usual questions (also given to search engines as structured data).
-import { faqPage, findTool, hasLaunched, webApplication } from '@eurth/style/build';
+import { faqPage, findTool, hasLaunched, ref, webApplication } from '@eurth/style/build';
 import Page from '@eurth/style/components/Page.astro';
 import { site } from '../../eurth.config.mjs';
 import mark from '../assets/mark.svg?raw';
@@ -13,7 +13,7 @@ import { colors, fonts } from './_art';
 // Other tools are named only once their doors have opened, as of the moment this site is built.
 const open = (id: string): string | undefined => {
   const tool = findTool(id);
-  return tool && hasLaunched(tool) ? tool.url : undefined;
+  return tool && hasLaunched(tool) ? ref(tool.url, site.host) : undefined;
 };
 
 const spread = shareSpread();

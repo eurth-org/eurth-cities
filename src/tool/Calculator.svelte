@@ -310,18 +310,18 @@
         />
         <NumberField
           id="exponent"
-          label="Rank-size number"
+          label="Rank-size"
           bind:value={country.exponent}
           parse={parseDecimal}
           format={(value) => value.toFixed(value === Math.round(value * 10) / 10 ? 1 : 2)}
           min={LIMITS.exponent.min}
           max={LIMITS.exponent.max}
-          help="1.0 is the plain rule."
+          help="The rank-size number: 1.0 is the plain rule."
           problem="A number from 0 to 3."
         />
         <NumberField
           id="count"
-          label="Cities to list"
+          label="Cities"
           bind:value={country.count}
           parse={parseDecimal}
           format={(value) => String(value)}
@@ -329,7 +329,7 @@
           max={LIMITS.count.max}
           whole
           inputmode="numeric"
-          help="From 1 to 50."
+          help="How many to list, from 1 to 50."
           problem="A whole number from 1 to 50."
         />
       </div>
@@ -337,36 +337,6 @@
       <p class="eu-help">{ruleSentence(tidy)} Based on <a href="/guide/">Orioni's city population calculator</a>.</p>
     </section>
 
-    <section class="eu-card" aria-labelledby="names-title">
-      <h2 class="eu-card-title" id="names-title">
-        <span class="eu-step">3</span><Icon icon={faSignature} /> The names
-        {#if unnamed > 0}<span class="eu-count">{unnamed} unnamed</span>{/if}
-      </h2>
-
-      <label class="eu-field">
-        <span class="eu-label">Capital</span>
-        <select class="eu-select" value={tidy.capital} onchange={(event) => (country.capital = Number(event.currentTarget.value))}>
-          {#each result.cities as city (city.rank)}
-            <option value={city.rank}>{city.rank}. {city.label}</option>
-          {/each}
-        </select>
-        <span class="eu-help">The largest city, unless you say otherwise.</span>
-      </label>
-
-      <label class="eu-field">
-        <span class="eu-label">A list of names</span>
-        <textarea class="eu-textarea" rows="3" bind:value={pasted} autocomplete="off" spellcheck="false" aria-describedby="names-help"></textarea>
-        <span class="eu-help" id="names-help">
-          Type names straight into the table, or paste a list here: one to a line, or with commas between. Loading a profile names the cities from the nation's
-          own place names.
-          {#if namesUrl}<a href={namesUrl} data-same-tab>Names</a> makes names in your nation's own sound.{/if}
-        </span>
-      </label>
-      <div class="eu-row">
-        <button type="button" class="eu-btn" onclick={() => nameFromList(false)}>Name the unnamed</button>
-        <button type="button" class="eu-btn" onclick={() => nameFromList(true)}>Rename all</button>
-      </div>
-    </section>
   </form>
 
   <div class="results">
@@ -429,6 +399,37 @@
             <p class="eu-muted">{note.text}</p>
           {/if}
         {/each}
+      </div>
+    </section>
+
+    <section class="eu-card" aria-labelledby="names-title">
+      <h2 class="eu-card-title" id="names-title">
+        <span class="eu-step">3</span><Icon icon={faSignature} /> The names
+        {#if unnamed > 0}<span class="eu-count">{unnamed} unnamed</span>{/if}
+      </h2>
+
+      <label class="eu-field">
+        <span class="eu-label">Capital</span>
+        <select class="eu-select" value={tidy.capital} onchange={(event) => (country.capital = Number(event.currentTarget.value))}>
+          {#each result.cities as city (city.rank)}
+            <option value={city.rank}>{city.rank}. {city.label}</option>
+          {/each}
+        </select>
+        <span class="eu-help">The largest city, unless you say otherwise.</span>
+      </label>
+
+      <label class="eu-field">
+        <span class="eu-label">A list of names</span>
+        <textarea class="eu-textarea" rows="3" bind:value={pasted} autocomplete="off" spellcheck="false" aria-describedby="names-help"></textarea>
+        <span class="eu-help" id="names-help">
+          Type names straight into the table, or paste a list here: one to a line, or with commas between. Loading a profile names the cities from the nation's
+          own place names.
+          {#if namesUrl}<a href={namesUrl} data-same-tab>Names</a> makes names in your nation's own sound.{/if}
+        </span>
+      </label>
+      <div class="eu-row">
+        <button type="button" class="eu-btn" onclick={() => nameFromList(false)}>Name the unnamed</button>
+        <button type="button" class="eu-btn" onclick={() => nameFromList(true)}>Rename all</button>
       </div>
     </section>
 
@@ -570,7 +571,7 @@
 
   .name {
     width: 100%;
-    min-width: calc(var(--space-16) * 1.75);
+    min-width: calc(var(--space-16) * 1.5);
   }
 
   .mark {
@@ -582,7 +583,7 @@
   }
 
   .size {
-    width: 34%;
+    width: 20%;
     min-width: var(--space-12);
   }
 
@@ -633,7 +634,10 @@
     flex: 1 1 var(--space-16);
   }
 
-  @media (max-width: 900px) {
+  /* Two columns only where the table has room beside the settings. In one column the cards
+     already run in the order they are used: the people, the shape, the cities, their names,
+     then the ways to take them away. */
+  @media (max-width: 1160px) {
     .calculator {
       grid-template-columns: minmax(0, 1fr);
     }

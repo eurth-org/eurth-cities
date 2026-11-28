@@ -48,17 +48,7 @@ const name = 'Glossary of city and population terms';
                 {entry.definition}
                 {entry.also && <span class="eu-muted"> Also: {entry.also.join(', ')}.</span>}
                 {entry.see && (
-                  <span class="eu-muted">
-                    {' '}
-                    See also{' '}
-                    {entry.see.map((id, i) => (
-                      <>
-                        {i > 0 && (i === entry.see!.length - 1 ? ' and ' : ', ')}
-                        <a href={`#${id}`}>{term(id)?.term.toLowerCase()}</a>
-                      </>
-                    ))}
-                    .
-                  </span>
+                  <span class="eu-muted"> See also {entry.see.map((id, i) => (<>{i === 0 ? '' : i === entry.see!.length - 1 ? ' and ' : ', '}<a href={`#${id}`}>{term(id)?.term.toLowerCase()}</a></>))}.</span>
                 )}
               </span>
             </dd>
