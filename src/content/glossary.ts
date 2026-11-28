@@ -15,6 +15,8 @@ export interface Term {
   definition: string;
   /** Related entries, by id. */
   see?: readonly string[];
+  /** An example country (src/cities/examples.ts) whose picture shows the term. */
+  example?: string;
 }
 
 export const GLOSSARY_UPDATED = '2026-11-14';
@@ -22,6 +24,7 @@ export const GLOSSARY_UPDATED = '2026-11-14';
 export const GLOSSARY: readonly Term[] = [
   {
     id: 'capital',
+    example: 'ysmere',
     term: 'Capital',
     definition:
       'The city where a country’s government sits. It is usually the largest city, but not always: Canberra, Ottawa, Brasília and Washington are all outranked at home. The calculator marks the largest city as the capital until you move the mark.',
@@ -43,6 +46,7 @@ export const GLOSSARY: readonly Term[] = [
   },
   {
     id: 'city-state',
+    example: 'lanterne',
     term: 'City-state',
     definition:
       'A country that is one city and little else, such as Singapore or Monaco. Its urbanisation is 100% and its largest city holds everyone, which makes for a short table.',
@@ -85,6 +89,7 @@ export const GLOSSARY: readonly Term[] = [
   },
   {
     id: 'largest-city-share',
+    example: 'teland',
     term: 'Largest city’s share',
     also: ['Primacy share'],
     definition:
@@ -134,6 +139,7 @@ export const GLOSSARY: readonly Term[] = [
   },
   {
     id: 'planned-capital',
+    example: 'ysmere',
     term: 'Planned capital',
     also: ['Purpose-built capital'],
     definition:
@@ -156,6 +162,7 @@ export const GLOSSARY: readonly Term[] = [
   },
   {
     id: 'primate-city',
+    example: 'varesh',
     term: 'Primate city',
     definition:
       'A largest city that is out of all proportion to the rest, commonly defined as at least twice the size of the next city and more than twice as significant. The name is the geographer Mark Jefferson’s, from 1939. Bangkok, Budapest and Montevideo are primate cities; no German or Indian city is.',
@@ -169,6 +176,7 @@ export const GLOSSARY: readonly Term[] = [
   },
   {
     id: 'rank-size-exponent',
+    example: 'halvern',
     term: 'Rank-size exponent',
     also: ['Rank-size number'],
     definition:
@@ -177,6 +185,7 @@ export const GLOSSARY: readonly Term[] = [
   },
   {
     id: 'rank-size-rule',
+    example: 'teland',
     term: 'Rank-size rule',
     definition:
       'The observation that a country’s city of rank n has about one n-th the population of its largest city: the second city half, the third a third, the tenth a tenth. It is a rule of thumb, not a law, and it is what the calculator works by.',
@@ -217,6 +226,7 @@ export const GLOSSARY: readonly Term[] = [
   },
   {
     id: 'urbanisation',
+    example: 'corwald',
     term: 'Urbanisation',
     also: ['Urbanization', 'Urban share'],
     definition:

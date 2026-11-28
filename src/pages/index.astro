@@ -1,18 +1,14 @@
 ---
 // The calculator, and under it what search engines and newcomers both want: what it is, how
 // it works, and answers to the usual questions (also given to search engines as structured data).
-import { resolveColors } from '@eurth/style';
 import { faqPage, findTool, hasLaunched, webApplication } from '@eurth/style/build';
 import Page from '@eurth/style/components/Page.astro';
-import tokens from '@eurth/style/tokens.json';
 import { site } from '../../eurth.config.mjs';
+import mark from '../assets/mark.svg?raw';
+import Thanks from '../components/Thanks.astro';
 import { shareHints, shareSpread } from '../cities/world';
 import Calculator from '../tool/Calculator.svelte';
-
-// The picture's colours, as plain values from the same tokens the page is drawn with (Night).
-const c = resolveColors(tokens, 'dark');
-const colors = { surface: c.surface!, raised: c['surface-raised']!, ink: c.ink!, muted: c['ink-muted']!, bar: c['accent-fill']!, line: c.line! };
-const fonts = { sans: tokens.type.families.sans, mono: tokens.type.families.mono };
+import { colors, fonts } from './_art';
 
 // Other tools are named only once their doors have opened, as of the moment this site is built.
 const open = (id: string): string | undefined => {
@@ -41,11 +37,11 @@ const faq = [
   },
   {
     q: 'Where are my cities saved?',
-    a: 'In their link. The link holds the whole calculation, names included, so copying the link is saving it. You can also download a CSV or a picture, or save your nation as a profile file that the other Eurth tools can read. Nothing is kept in your browser or on a server.',
+    a: 'In their link. The link holds the whole calculation, names included, so copying the link is saving it. You can also download a picture or a file, or save your nation as a profile file that the other Eurth tools can read. Nothing is kept in your browser or on a server.',
   },
   {
     q: 'Can I use the numbers on a wiki?',
-    a: 'Yes. "Copy wikitext" gives a Largest cities template call for the first 20 cities, and "Copy wiki table" a plain sortable table with all of them, ready to paste into IIWiki or any MediaWiki site.',
+    a: 'Yes. The Export card writes the cities as Markdown for the forum, as a Largest cities template for IIWiki (the first 20 cities), as a plain sortable wiki table with all of them, or as a CSV for a spreadsheet.',
   },
   {
     q: 'Does it work offline, and on a phone?',
@@ -58,11 +54,13 @@ const faq = [
   site={site}
   jsonld={[
     webApplication(site, {
-      featureList: ['City populations by the rank-size rule', 'Presets for primate, typical and balanced countries', 'Wikitext, CSV and picture exports', 'A link that holds the calculation', 'Nation profile file'],
+      featureList: ['City populations by the rank-size rule', 'Presets for primate, typical and balanced countries', 'Markdown, wikitext, CSV and picture exports', 'A link that holds the calculation', 'Nation profile file'],
     }),
     faqPage(faq),
   ]}
 >
+  <!-- The tool's own mark in front of its name: three towers, the Eurth yurt on the tallest. -->
+  <Fragment slot="mark" set:html={mark} />
   <div class="eu-stack">
     <header class="eu-stack intro">
       <p class="eu-kicker">City population calculator</p>
@@ -87,8 +85,8 @@ const faq = [
       </p>
       <p>
         New to this? The <a href="/guide/">guide</a> explains the rule, what urbanisation was in each era and when real countries break the pattern, with sources.
-        The <a href="/glossary/">glossary</a> has the words. And when the cities look right, give them a country: <a href="https://eurth.org">Eurth</a> has a world
-        for it to live in.
+        The <a href="/glossary/">glossary</a> has the words, and the <a href="/examples/">examples</a> give you somewhere to start. When the cities look right,
+        give them a country: <a href="https://eurth.org">Eurth</a> has a world for it to live in.
       </p>
 
       <h2>Questions</h2>
@@ -105,7 +103,7 @@ const faq = [
     </section>
   </div>
 
-  <Fragment slot="inspirations">Cities is based on Orioni's city population calculator, a spreadsheet, and takes after Flagwright and Governmint.</Fragment>
+  <Thanks slot="thanks" />
 </Page>
 
 <style>

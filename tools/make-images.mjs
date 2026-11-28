@@ -1,9 +1,10 @@
 // Makes the pictures that aren't drawn by hand, with the Chrome on this machine: the favicon,
-// the home-screen icons and the sharing image. Run it after changing the sharing image, and
-// commit what it writes to public/:  npm run images
+// the home-screen icons and the sharing image. Run it after changing the mark or the sharing
+// image, and commit what it writes to public/:  npm run images
 import { resolveColors } from '@eurth/style';
 import { makeImages, sharingImage } from '@eurth/style/images';
 import tokens from '@eurth/style/tokens.json' with { type: 'json' };
+import { readFileSync } from 'node:fs';
 import { createServer } from 'vite';
 import { site } from '../eurth.config.mjs';
 
@@ -17,7 +18,9 @@ try {
   const colors = { surface: c.surface, raised: c['surface-raised'], ink: c.ink, muted: c['ink-muted'], bar: c['accent-fill'], line: c.line };
   const fonts = { sans: tokens.type.families.sans, mono: tokens.type.families.mono };
   const art = barsArt(calculate(exampleState()), colors, fonts);
-  const made = await makeImages({ sharing: [{ file: 'og.png', html: sharingImage({ site, art }) }] });
+  // The tool's own mark is its favicon, its home-screen icon and the mark on its sharing image.
+  const mark = readFileSync(new URL('../src/assets/mark.svg', import.meta.url), 'utf8');
+  const made = await makeImages({ logo: mark, sharing: [{ file: 'og.png', html: sharingImage({ site, mark, art }) }] });
   console.log(`Made ${made.map((file) => `public/${file}`).join(', ')}`);
 } finally {
   await vite.close();

@@ -1,18 +1,51 @@
 ---
-// The guide: the subject explained well, with sources and the day it was last brought up to
-// date. The text is Markdown (src/content/guide.md); search engines get the breadcrumb and the
-// article's date as structured data.
+// The guide: the subject explained well, with pictures of what it explains, sources and the day
+// it was last brought up to date. The text is Markdown (src/content/guide.md); the pictures are
+// drawn at build time by the calculator's own code and set between the sections, and each opens
+// in the calculator. Search engines get the breadcrumb and the article's date as structured data.
 import { article, ref } from '@eurth/style/build';
+import Figure from '@eurth/style/components/Figure.astro';
+import Line from '@eurth/style/components/Line.astro';
+import Note from '@eurth/style/components/Note.astro';
 import Page from '@eurth/style/components/Page.astro';
+import PageHead from '@eurth/style/components/PageHead.astro';
+import Toc from '@eurth/style/components/Toc.astro';
+import { lineEdit } from '@eurth/style/line';
 import { site } from '../../eurth.config.mjs';
-import { compiledContent, frontmatter, getHeadings } from '../content/guide.md';
-import { dressGuide } from '../content/guide';
+import mark from '../assets/mark.svg?raw';
+import { example } from '../cities/examples';
+import { exampleState, type CitiesState } from '../cities/model';
+import { applyPreset, SHARE_PRESETS } from '../cities/presets';
+import Thanks from '../components/Thanks.astro';
+import { compiledContent, frontmatter } from '../content/guide.md';
+import { dressGuide, splitGuide } from '../content/guide';
+import { alt, open, picture } from './_art';
 
 // Links out carry ?ref=, citations link to their sources, tables scroll: see dressGuide().
-const html = dressGuide(await compiledContent(), (href) => ref(href, site.host));
-const sections = getHeadings().filter((heading) => heading.depth === 2);
+const { intro, sections } = splitGuide(dressGuide(await compiledContent(), (href) => ref(href, site.host)));
 const updated = new Date(frontmatter.updated).toISOString().slice(0, 10);
-const updatedText = new Date(`${updated}T12:00:00Z`).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
+
+const teland = exampleState();
+const [primate, , balanced] = SHARE_PRESETS;
+const of = (id: string): CitiesState => example(id)!.state;
+
+// The pictures that follow each section, by the section's address.
+const figures: Record<string, { state: CitiesState; caption: string }[]> = {
+  'how-the-calculator-works': [{ state: teland, caption: 'Teland, by the sheet: each city a fraction of the first.' }],
+  'the-rank-size-rule-and-zipfs-law': [
+    { state: { ...teland, exponent: 0.8 }, caption: 'A rank-size number of 0.8: the second city is 57% of the first. A country of rivals.' },
+    { state: { ...teland, exponent: 1.3 }, caption: 'At 1.3 the second city is 41% of the first, and the rest fall away fast.' },
+  ],
+  'how-big-is-the-largest-city': [
+    { state: applyPreset(teland, balanced!), caption: 'Balanced country: the largest city has 15% of the townsfolk.' },
+    { state: applyPreset(teland, primate!), caption: 'Primate city: 40%, with the rank-size number at 1.3.' },
+  ],
+  'urbanisation-by-era': [{ state: of('corwald'), caption: 'Corwald, at 9% urban: a capital of 45,000 and market towns after it.' }],
+  'when-real-countries-break-the-pattern': [
+    { state: of('ysmere'), caption: 'Ysmere: the capital is the eighth city, built on purpose between two rival ports.' },
+    { state: of('lanterne'), caption: 'Lanterne: a city-state. One row.' },
+  ],
+};
 ---
 
 <Page
@@ -22,46 +55,62 @@ const updatedText = new Date(`${updated}T12:00:00Z`).toLocaleDateString('en-GB',
   crumbs={[{ name: 'Guide', path: '/guide/' }]}
   jsonld={[article(site, { headline: frontmatter.title, path: '/guide/', description: frontmatter.description, updated })]}
 >
-  <article class="eu-prose">
-    <p class="eu-kicker">Guide</p>
-    <h1>{frontmatter.title}</h1>
-    <nav class="contents" aria-label="On this page">
-      <ul>
-        {
-          sections.map((heading) => (
-            <li>
-              <a href={`#${heading.slug}`}>{heading.text}</a>
-            </li>
-          ))
-        }
-      </ul>
-    </nav>
-    <Fragment set:html={html} />
-    <p class="eu-muted">
-      Last updated <time datetime={updated}>{updatedText}</time>. Ready to try it? Open the <a href="/">calculator</a>, or look a word up in the
-      <a href="/glossary/">glossary</a>.
-    </p>
-  </article>
+  <Fragment slot="mark" set:html={mark} />
+  <PageHead
+    site={site}
+    kicker="Guide"
+    title={frontmatter.title}
+    updated={updated}
+    lead="A country's cities are not sized at random. Here is the pattern they follow, the numbers real countries have, and when to break the rule on purpose."
+  >
+    <img slot="art" src={picture(of('varesh'), site.host)} alt={alt(of('varesh'))} width="1200" height="630" />
+  </PageHead>
+
+  <div class="eu-article">
+    <article class="eu-prose">
+      <Fragment set:html={intro} />
+      {
+        sections.map((section) => {
+          const shown = figures[section.id] ?? [];
+          return (
+            <>
+              <Fragment set:html={section.html} />
+              {shown.length === 1 && (
+                <Figure caption={shown[0]!.caption}>
+                  <a href={open(shown[0]!.state)}>
+                    <img src={picture(shown[0]!.state, site.host)} alt={alt(shown[0]!.state)} width="1200" height="630" loading="lazy" />
+                  </a>
+                </Figure>
+              )}
+              {shown.length > 1 && (
+                <div class="eu-figures">
+                  {shown.map((figure) => (
+                    <Figure caption={figure.caption}>
+                      <a href={open(figure.state)}>
+                        <img src={picture(figure.state, site.host)} alt={alt(figure.state)} width="1200" height="630" loading="lazy" />
+                      </a>
+                    </Figure>
+                  ))}
+                </div>
+              )}
+              {section.id === 'how-the-calculator-works' && <Note>Every picture in this guide opens in the calculator, so you can change the numbers and see for yourself.</Note>}
+            </>
+          );
+        })
+      }
+    </article>
+    <Toc items={sections.map(({ id, label }) => ({ id, label }))} />
+  </div>
+
+  <div class="eu-next">
+    <div class="eu-next-words">
+      <h2>Try it</h2>
+      <p>
+        Open the calculator, or start from one of the <a href="/examples/">example countries</a>. The <a href="/glossary/">glossary</a> has the words. When the
+        cities look right, give them a country: <a href="https://eurth.org">Eurth</a> has a world for it to live in.
+      </p>
+    </div>
+    <a class="eu-btn eu-btn--primary" href="/"><Line icon={lineEdit} /> Open the calculator</a>
+  </div>
+  <Thanks slot="thanks" />
 </Page>
-
-<style>
-  .contents ul {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0 var(--space-5);
-    margin: 0;
-    padding: 0;
-    list-style: none;
-  }
-
-  .contents li {
-    margin: 0;
-  }
-
-  .contents a {
-    display: inline-flex;
-    align-items: center;
-    min-height: var(--size-target);
-    min-width: var(--size-target);
-  }
-</style>

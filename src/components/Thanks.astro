@@ -1,0 +1,16 @@
+---
+// Cities' own lines of the footer's "With thanks", the same on every page: whose work it
+// stands on. Give it to Page's "thanks" slot:  <Thanks slot="thanks" />
+import { ref } from '@eurth/style/build';
+import ThanksItem from '@eurth/style/components/ThanksItem.astro';
+import { faEarthEurope, faTableCells } from '@fortawesome/free-solid-svg-icons';
+import { site } from '../../eurth.config.mjs';
+---
+
+<ThanksItem icon={faTableCells}>
+  Cities is the web version of Orioni's city population calculator, a spreadsheet that Eurth's members have sized their cities with for years. The sums are his.
+</ThanksItem>
+<ThanksItem icon={faEarthEurope}>
+  The figures for real countries are from the <a href={ref('https://data.worldbank.org/indicator/EN.URB.LCTY.UR.ZS', site.host)}>World Bank's World Development Indicators</a>
+  (CC BY 4.0), which take their urban numbers from the United Nations.
+</ThanksItem>

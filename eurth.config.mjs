@@ -14,11 +14,12 @@ export const site = defineSite({
   tagline: 'How big your cities should be',
   pages: [
     { href: '/', label: 'Calculator' },
+    { href: '/examples/', label: 'Examples' },
     { href: '/guide/', label: 'Guide' },
     { href: '/glossary/', label: 'Glossary' },
   ],
   repo: 'https://github.com/eurth-org/eurth-cities',
-  ogAlt: 'Cities, by Eurth, at cities.eurth.org: the Eurth yurt beside a bar chart of the ten largest cities of an invented country, each bar a fraction of the first.',
+  ogAlt: 'Cities, by Eurth, at cities.eurth.org: its mark, three towers with the Eurth yurt on the tallest, beside a bar chart of the ten largest cities of an invented country, each bar a fraction of the first.',
   category: 'UtilitiesApplication',
   llms: [
     '## What Cities does',

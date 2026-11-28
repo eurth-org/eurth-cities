@@ -162,3 +162,116 @@ describe('hints under the boxes', () => {
     expect(nearestHint(28, [])).toBeUndefined();
   });
 });
+
+// ————— Markdown, Random, and the guide cut into sections —————
+
+import { toMarkdown } from '../src/cities/markdown';
+import { cleanState } from '../src/cities/model';
+import { randomName, randomNames, randomState } from '../src/cities/random';
+import { fromLink, toLink } from '../src/cities/link';
+import { notes } from '../src/cities/describe';
+import { splitGuide } from '../src/content/guide';
+
+describe('Markdown', () => {
+  const s = state({ count: 3 });
+  const text = toMarkdown(s, calculate(s), 'https://cities.eurth.org/?v=1');
+
+  it('three cities, in full', () => {
+    expect(text).toBe(
+      [
+        "## Teland's three largest cities",
+        '',
+        "Of Teland's 18,361,225 people, 47% (8,629,776) live in towns and cities. The largest city, Selunna, has 2,416,337 people, 28% of the urban population. The three largest cities hold 51% of the urban population. The capital is Selunna.",
+        '',
+        '| Rank | City | Population | Share of urban population |',
+        '| --- | --- | --- | --- |',
+        // markdownTable writes its cells literally, so brackets and full stops are escaped; they read the same once posted.
+        '| 1 | Selunna \\(capital\\) | 2,416,337 | 28\\.0% |',
+        '| 2 | Tavelin | 1,208,169 | 14\\.0% |',
+        '| 3 | Korrasu | 805,446 | 9\\.3% |',
+        '',
+        'The other 4,199,824 town dwellers live in smaller cities and towns.',
+        '',
+        'Sized with [Cities, by Eurth](https://cities.eurth.org/?v=1): open the link to change the numbers.',
+        '',
+      ].join('\n'),
+    );
+  });
+
+  it('a name can never become markup', () => {
+    const awkward = state({ nation: '*Bold* [x](y)', names: ['| pipe |', '# heading', '<b>tag</b>'], count: 3 });
+    const made = toMarkdown(awkward, calculate(awkward));
+    expect(made).not.toMatch(/^# heading/m);
+    expect(made).not.toContain('[x](y)');
+    expect(made).not.toContain('<b>');
+    for (const line of made.split('\n').filter((l) => l.startsWith('| ') && !l.startsWith('| ---') && !l.startsWith('| Rank'))) {
+      expect(line.replace(/\\\|/g, '').split('|')).toHaveLength(6);
+    }
+  });
+
+  it('ends without a link when there is none', () => {
+    expect(toMarkdown(s, calculate(s))).toContain('Sized with Cities, by Eurth.');
+  });
+});
+
+describe('Random', () => {
+  // A roll that walks through its range, so the same tests see many different countries.
+  const dice = (seed: number) => {
+    let n = seed;
+    return () => {
+      n = (n * 1664525 + 1013904223) % 4294967296;
+      return n / 4294967296;
+    };
+  };
+
+  it('always gives a country the calculator can show without complaint', () => {
+    for (let seed = 1; seed <= 400; seed++) {
+      const made = randomState(dice(seed));
+      expect(cleanState(made), `seed ${seed}`).toEqual(made);
+      const result = calculate(made);
+      expect(result.overfull, `seed ${seed}`).toBe(false);
+      expect(notes(made, result).some((note) => note.kind === 'problem'), `seed ${seed}`).toBe(false);
+      expect(made.names, `seed ${seed}`).toHaveLength(made.count);
+      expect(new Set(made.names).size, `seed ${seed}`).toBe(made.count);
+      expect(made.nation.length, `seed ${seed}`).toBeGreaterThan(2);
+      expect(made.population, `seed ${seed}`).toBeGreaterThanOrEqual(300_000);
+      expect(made.capital, `seed ${seed}`).toBeLessThanOrEqual(made.count);
+      expect(fromLink(toLink(made)), `seed ${seed}`).toEqual(made);
+    }
+  });
+
+  it('draws many different countries, a city-state among them now and then', () => {
+    const made = Array.from({ length: 400 }, (_, i) => randomState(dice(i + 1)));
+    expect(new Set(made.map((c) => c.nation)).size).toBeGreaterThan(150);
+    expect(new Set(made.map((c) => c.urbanisation)).size).toBeGreaterThan(40);
+    const cityStates = made.filter((c) => c.urbanisation === 100);
+    expect(cityStates.length).toBeGreaterThan(0);
+    expect(cityStates.length).toBeLessThan(60);
+    for (const c of cityStates) expect(c).toMatchObject({ largestShare: 100, count: 1, names: [c.nation] });
+  });
+
+  it('makes names that are plain words, and never the same one twice in a list', () => {
+    for (let seed = 1; seed <= 200; seed++) expect(randomName(dice(seed))).toMatch(/^([A-Z][a-z]+ )?[A-Z][a-z]+$/);
+    expect(new Set(randomNames(50, dice(7))).size).toBe(50);
+    // Even a roll that never changes ends with a full list.
+    expect(new Set(randomNames(5, () => 0.5)).size).toBe(5);
+  });
+});
+
+describe('the guide, cut into sections', () => {
+  it('cuts at second-level headings and keeps what comes before', () => {
+    const { intro, sections } = splitGuide('<p>Intro.</p>\n<h2 id="one">One</h2><p>a</p><h3 id="sub">Sub</h3><p>b</p>\n<h2 id="two">Two <em>more</em></h2><p>c</p>');
+    expect(intro).toBe('<p>Intro.</p>\n');
+    expect(sections.map(({ id, label }) => [id, label])).toEqual([
+      ['one', 'One'],
+      ['two', 'Two more'],
+    ]);
+    expect(sections[0]!.html).toContain('<h3 id="sub">Sub</h3>');
+    expect(intro + sections.map((section) => section.html).join('')).toContain('<p>c</p>');
+  });
+
+  it('gives a heading without an id one of its own', () => {
+    expect(splitGuide("<h2>Zipf's law</h2><p>x</p>").sections[0]).toMatchObject({ id: 'zipfs-law', label: "Zipf's law" });
+    expect(splitGuide('<p>No headings.</p>')).toEqual({ intro: '<p>No headings.</p>', sections: [] });
+  });
+});

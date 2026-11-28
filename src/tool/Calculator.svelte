@@ -5,27 +5,48 @@
    *     TypeScript, tested); this file only shows them and listens;
    *   - the state lives in the link (?v=1&pop=…), read safely on arrival and kept in step after;
    *   - nothing is stored: "save" is a link, a file or the nation's profile;
+   *   - settings that belong together share a card, under a heading with an icon and the number
+   *     of the step; the result leaves in two cards, "Save & share" and "Export";
    *   - only tokens and eu- classes: no colour, font or spacing of its own.
    * The signature touch: the bars grow from the left, largest first.
    */
-  import { faChevronRight, faCity, faCopy, faDownload, faLandmark, faRotateLeft, faTriangleExclamation } from '@fortawesome/free-solid-svg-icons';
+  import { faMarkdown, faWikipediaW } from '@fortawesome/free-brands-svg-icons';
+  import {
+    faChartSimple,
+    faCity,
+    faFileCsv,
+    faFileExport,
+    faImage,
+    faLandmark,
+    faRotateLeft,
+    faShareNodes,
+    faSignature,
+    faTableList,
+    faTriangleExclamation,
+    faUsers,
+  } from '@fortawesome/free-solid-svg-icons';
   import { createProfile, getSection, setSection, type EurthProfile } from '@eurth/profile';
   import ProfileButtons from '@eurth/profile/ProfileButtons.svelte';
-  import { PICTURE_SIZES, copyText, download, markdownText, niceWatcher, svgToPicture, toast } from '@eurth/style';
+  import { PICTURE_SIZES, download, niceWatcher, pictureFilename, svgToPicture, toast } from '@eurth/style';
+  import ExportPanel, { type ExportFormat } from '@eurth/style/components/ExportPanel.svelte';
   import Icon from '@eurth/style/components/Icon.svelte';
+  import Line from '@eurth/style/components/Line.svelte';
+  import RandomButton from '@eurth/style/components/RandomButton.svelte';
   import ShareButtons from '@eurth/style/components/ShareButtons.svelte';
+  import { lineArrowRight, lineDownloadOutline } from '@eurth/style/line';
   import { onMount } from 'svelte';
   import { calculate } from '../cities/calc';
   import { chartSvg, chartTitle, type ChartColors, type ChartFonts } from '../cities/chart';
   import { csvFileName, toCsv } from '../cities/csv';
   import { describe, listedSentence, notes, ruleSentence, summary } from '../cities/describe';
-  import { EXAMPLES } from '../cities/examples';
   import { formatDecimal, formatNumber, formatPercent, parseDecimal, parsePopulation } from '../cities/format';
   import { fromQuery, toLink, toQuery } from '../cities/link';
+  import { toMarkdown } from '../cities/markdown';
   import { LIMITS, cleanState, exampleState, placeholderName, type CitiesState } from '../cities/model';
   import { fillNames, parseNameList, unnamedCount } from '../cities/names';
   import { SHARE_PRESETS, applyPreset, presetFor } from '../cities/presets';
   import { fromProfile, toSection } from '../cities/profile';
+  import { randomState } from '../cities/random';
   import { TEMPLATE_MAX, citiesWikitable, largestCitiesTemplate } from '../cities/wikitext';
   import { nearestHint } from '../cities/world-hints';
   import { eraHint } from '../content/eras';
@@ -63,7 +84,6 @@
   let replay = $state(0);
   let pasted = $state('');
   let pictureSize = $state<(typeof PICTURE_SIZES)[number]['id']>('preview');
-  let pictureType = $state<'png' | 'webp' | 'svg'>('png');
   let urbanBox: HTMLInputElement | undefined = $state();
 
   const tidy = $derived(cleanState(country));
@@ -71,22 +91,59 @@
   const said = $derived(notes(tidy, result));
   const description = $derived(describe(tidy, result));
   const title = $derived(chartTitle(tidy, result));
-  const isExample = $derived(JSON.stringify(tidy) === JSON.stringify(exampleState()));
+  // Random and Start again only warn when there is something to lose.
+  const changed = $derived(JSON.stringify(tidy) !== JSON.stringify(exampleState()));
   // Before the page has loaded there is no address to read: the site's own, then.
   const link = $derived(toLink(tidy, { base: ready ? `${location.origin}${location.pathname}` : `${siteUrl}/` }));
   const svg = $derived(chartSvg(tidy, result, colors, fonts, { credit: host }));
+  const picture = $derived(`data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`);
   const preset = $derived(presetFor(tidy));
   const near = $derived(nearestHint(tidy.largestShare, hints));
   const unnamed = $derived(unnamedCount(tidy));
-  const forumBody = $derived(
-    [
-      `**${markdownText(title)}**`,
-      '',
-      ...result.cities.map((city) => `${city.rank}. ${markdownText(city.label)}: ${formatNumber(city.population)}${city.capital ? ' (capital)' : ''}`),
-      '',
-      `${listedSentence(result)} [Open it in ${siteName}](${link}).`,
-    ].join('\n'),
-  );
+  const fileName = $derived(csvFileName(tidy).replace(/\.csv$/, ''));
+
+  // The result as text, for the Export card: Markdown first (the forum takes it), then the wiki's two forms and a spreadsheet's.
+  const formats: ExportFormat[] = $derived([
+    {
+      id: 'markdown',
+      label: 'Markdown',
+      icon: faMarkdown,
+      extension: 'md',
+      type: 'text/markdown',
+      help: 'For a post on the Eurth forum: a summary, the cities as a table, and the link back.',
+      make: () => toMarkdown(tidy, result, link),
+    },
+    {
+      id: 'wikitext',
+      label: 'Wikitext',
+      icon: faWikipediaW,
+      extension: 'txt',
+      type: 'text/plain',
+      help:
+        tidy.count > TEMPLATE_MAX
+          ? `For IIWiki: a Largest cities template. It shows ${TEMPLATE_MAX} cities at most, so the rest are left out; the wiki table has them all.`
+          : 'For IIWiki: a Largest cities template. Save it as "Template:Largest cities of" your nation, then fill in the regions and pictures there.',
+      make: () => largestCitiesTemplate(tidy, result, { link }),
+    },
+    {
+      id: 'wikitable',
+      label: 'Wiki table',
+      icon: faTableList,
+      extension: 'txt',
+      type: 'text/plain',
+      help: 'For any wiki: a plain sortable table with every listed city.',
+      make: () => citiesWikitable(tidy, result, { link }),
+    },
+    {
+      id: 'csv',
+      label: 'CSV',
+      icon: faFileCsv,
+      extension: 'csv',
+      type: 'text/csv',
+      help: 'For a spreadsheet: one row per city. Which is where all this began.',
+      make: () => toCsv(tidy, result),
+    },
+  ]);
 
   onMount(() => {
     // A link is someone else's input: fromQuery never throws, and cleans and clamps every value.
@@ -98,7 +155,7 @@
   // The address bar follows the country, so the link can be copied from there too. The example
   // the page opens with has the plain address. (Browsers limit how often the address may change.)
   $effect(() => {
-    const query = isExample ? '' : `?${toQuery(tidy)}`;
+    const query = changed ? `?${toQuery(tidy)}` : '';
     if (!ready) return;
     const timer = setTimeout(() => {
       try {
@@ -120,16 +177,14 @@
     toast(message);
   }
 
+  function roll() {
+    const next = randomState();
+    show(next, next.urbanisation === 100 ? `${next.nation}: a city-state, no less.` : `${next.nation}: ${formatNumber(next.population)} people, ${formatDecimal(next.urbanisation)}% of them in towns.`);
+  }
+
   function rename(rank: number, name: string) {
     while (country.names.length < rank) country.names.push('');
     country.names[rank - 1] = name.slice(0, LIMITS.name);
-  }
-
-  function chooseExample(event: Event) {
-    const select = event.currentTarget as HTMLSelectElement;
-    const chosen = EXAMPLES.find((entry) => entry.id === select.value);
-    select.value = '';
-    if (chosen) show({ ...chosen.state, names: [...chosen.state.names] }, `${chosen.state.nation}: ${chosen.blurb}`);
   }
 
   function nameFromList(replace: boolean) {
@@ -142,25 +197,13 @@
     show(next, named === 1 ? 'One city named.' : `${named} cities named.`);
   }
 
-  async function copyWikitext(table: boolean) {
-    const text = table ? citiesWikitable(tidy, result, { link }) : largestCitiesTemplate(tidy, result, { link });
-    const ok = await copyText(text);
-    if (!ok) return toast("That didn't copy. Your browser may not allow it here.");
-    if (table) return toast('Wiki table copied, every city in it.');
-    toast(tidy.count > TEMPLATE_MAX ? `Wikitext copied. The template shows ${TEMPLATE_MAX} cities at most; "Copy wiki table" has them all.` : 'Wikitext copied, ready for the wiki.');
-  }
-
-  function saveCsv() {
-    download(toCsv(tidy, result), csvFileName(tidy), 'text/csv');
-    toast('CSV saved: back to a spreadsheet it goes.');
-  }
-
-  async function savePicture() {
-    const name = csvFileName(tidy).replace(/\.csv$/, '');
-    if (pictureType === 'svg') return download(svg, `${name}.svg`, 'image/svg+xml');
+  async function savePicture(asked: 'image/png' | 'image/webp') {
     const size = PICTURE_SIZES.find((entry) => entry.id === pictureSize) ?? PICTURE_SIZES[0];
-    const type = pictureType === 'webp' ? 'image/webp' : 'image/png';
-    download(await svgToPicture(svg, { width: size.width, height: size.height, type, background: colors.surface, fit: 'contain' }), `${name}-${size.id}.${pictureType}`);
+    const made = await svgToPicture(svg, { width: size.width, height: size.height, type: asked, background: colors.surface, fit: 'contain' });
+    // Named for what the browser made: one that can't make WebP hands back a PNG.
+    const file = pictureFilename(`${fileName}-${size.id}`, made, asked);
+    download(made, file.filename);
+    if (file.note) toast(file.note);
   }
 
   function loaded(next: EurthProfile) {
@@ -186,257 +229,274 @@
 </script>
 
 <div class="calculator">
-  <form class="eu-stack controls" onsubmit={(event) => event.preventDefault()}>
+  <form class="controls" onsubmit={(event) => event.preventDefault()}>
     <div class="eu-row">
-      <label class="eu-field examples">
-        <span class="eu-label">Start from an example</span>
-        <select class="eu-select" onchange={chooseExample}>
-          <option value="">Choose a country…</option>
-          {#each EXAMPLES as entry (entry.id)}
-            <option value={entry.id}>{entry.title}</option>
-          {/each}
-        </select>
-      </label>
-      <button type="button" class="eu-btn" data-click="spin" disabled={isExample} onclick={() => show(exampleState(), 'Back to Teland.')}>
+      <RandomButton onrandom={roll} guard={changed} what="country" />
+      <button
+        type="button"
+        class={['eu-btn', changed && 'eu-btn--risky']}
+        data-click="spin"
+        data-tip={changed ? 'Clears your country and goes back to Teland' : undefined}
+        disabled={!changed}
+        onclick={() => show(exampleState(), 'Back to Teland.')}
+      >
         <Icon icon={faRotateLeft} /> Start again
       </button>
+      <a class="eu-btn" href="/examples/">Examples <Line icon={lineArrowRight} /></a>
     </div>
 
-    <label class="eu-field">
-      <span class="eu-label">Nation</span>
-      <input class="eu-input" bind:value={country.nation} maxlength={LIMITS.name} autocomplete="off" placeholder="Your nation" />
-    </label>
+    <section class="eu-card" aria-labelledby="people-title">
+      <h2 class="eu-card-title" id="people-title"><span class="eu-step">1</span><Icon icon={faUsers} /> The people</h2>
 
-    <NumberField
-      id="population"
-      label="Total population"
-      bind:value={country.population}
-      parse={parsePopulation}
-      format={formatNumber}
-      min={LIMITS.population.min}
-      max={LIMITS.population.max}
-      whole
-      inputmode="text"
-      help="Everyone, town and country: 18,361,225 or 18.4 million."
-      problem="That isn't a number of people. Try 18,361,225 or 18.4 million."
-    />
+      <label class="eu-field">
+        <span class="eu-label">Nation</span>
+        <input class="eu-input" bind:value={country.nation} maxlength={LIMITS.name} autocomplete="off" placeholder="Your nation" />
+      </label>
 
-    <NumberField
-      id="urbanisation"
-      label="Urbanisation (%)"
-      bind:value={country.urbanisation}
-      bind:element={urbanBox}
-      parse={parseDecimal}
-      format={(value) => formatDecimal(value)}
-      min={LIMITS.urbanisation.min}
-      max={LIMITS.urbanisation.max}
-      help={`The share of people who live in towns and cities. ${eraHint(tidy.urbanisation)}`}
-      problem="Urbanisation is a percentage, from 0 to 100."
-    />
-
-    <fieldset class="presets">
-      <legend class="eu-label">Kind of country</legend>
-      <div class="eu-row">
-        {#each SHARE_PRESETS as option (option.id)}
-          <button type="button" class="eu-btn" aria-pressed={preset?.id === option.id} onclick={() => show(applyPreset(tidy, option), option.blurb)}>
-            {option.name}
-          </button>
-        {/each}
-      </div>
-      <p class="eu-help">{preset ? preset.blurb : 'Your own settings. The three buttons set the two numbers below.'}</p>
-    </fieldset>
-
-    <div class="settings">
       <NumberField
-        id="largest"
-        label="Largest city (%)"
-        bind:value={country.largestShare}
+        id="population"
+        label="Total population"
+        bind:value={country.population}
+        parse={parsePopulation}
+        format={formatNumber}
+        min={LIMITS.population.min}
+        max={LIMITS.population.max}
+        whole
+        inputmode="text"
+        help="Everyone, town and country: 18,361,225 or 18.4 million."
+        problem="That isn't a number of people. Try 18,361,225 or 18.4 million."
+      />
+
+      <NumberField
+        id="urbanisation"
+        label="Urbanisation (%)"
+        bind:value={country.urbanisation}
+        bind:element={urbanBox}
         parse={parseDecimal}
         format={(value) => formatDecimal(value)}
-        min={LIMITS.largestShare.min}
-        max={LIMITS.largestShare.max}
-        help={near ? `About where ${near[0]} is (${Math.round(near[1])}%).` : ''}
-        problem="A percentage, from 0.1 to 100."
+        min={LIMITS.urbanisation.min}
+        max={LIMITS.urbanisation.max}
+        help={`The share of people who live in towns and cities. ${eraHint(tidy.urbanisation)}`}
+        problem="Urbanisation is a percentage, from 0 to 100."
       />
-      <NumberField
-        id="exponent"
-        label="Rank-size number"
-        bind:value={country.exponent}
-        parse={parseDecimal}
-        format={(value) => value.toFixed(value === Math.round(value * 10) / 10 ? 1 : 2)}
-        min={LIMITS.exponent.min}
-        max={LIMITS.exponent.max}
-        help="1.0 is the plain rule."
-        problem="A number from 0 to 3."
-      />
-      <NumberField
-        id="count"
-        label="Cities to list"
-        bind:value={country.count}
-        parse={parseDecimal}
-        format={(value) => String(value)}
-        min={LIMITS.count.min}
-        max={LIMITS.count.max}
-        whole
-        inputmode="numeric"
-        help="From 1 to 50."
-        problem="A whole number from 1 to 50."
-      />
-    </div>
+    </section>
 
-    <label class="eu-field">
-      <span class="eu-label">Capital</span>
-      <select class="eu-select" value={tidy.capital} onchange={(event) => (country.capital = Number(event.currentTarget.value))}>
-        {#each result.cities as city (city.rank)}
-          <option value={city.rank}>{city.rank}. {city.label}</option>
-        {/each}
-      </select>
-      <span class="eu-help">The largest city, unless you say otherwise.</span>
-    </label>
+    <section class="eu-card" aria-labelledby="shape-title">
+      <h2 class="eu-card-title" id="shape-title"><span class="eu-step">2</span><Icon icon={faChartSimple} /> The shape</h2>
 
-    <p class="eu-help">{ruleSentence(tidy)} Based on <a href="/guide/">Orioni's city population calculator</a>.</p>
+      <fieldset class="presets">
+        <legend class="eu-label">Kind of country</legend>
+        <div class="eu-row">
+          {#each SHARE_PRESETS as option (option.id)}
+            <button type="button" class="eu-btn" aria-pressed={preset?.id === option.id} onclick={() => show(applyPreset(tidy, option), option.blurb)}>
+              {option.name}
+            </button>
+          {/each}
+        </div>
+        <p class="eu-help">{preset ? preset.blurb : 'Your own settings. The three buttons set the first two numbers below.'}</p>
+      </fieldset>
 
-    <details class="names">
-      <summary class="eu-label"><Icon icon={faChevronRight} /> Name the cities{unnamed > 0 ? ` (${unnamed} unnamed)` : ''}</summary>
-      <p class="eu-help">
-        Type names straight into the table, or paste a list here: one name to a line, or with commas between. Loading a profile file names the cities from the
-        nation's own place names.
-        {#if namesUrl}<a href={namesUrl} data-same-tab>Names</a> makes names in your nation's own sound.{/if}
-      </p>
+      <div class="settings">
+        <NumberField
+          id="largest"
+          label="Largest city (%)"
+          bind:value={country.largestShare}
+          parse={parseDecimal}
+          format={(value) => formatDecimal(value)}
+          min={LIMITS.largestShare.min}
+          max={LIMITS.largestShare.max}
+          help={near ? `About where ${near[0]} is (${Math.round(near[1])}%).` : ''}
+          problem="A percentage, from 0.1 to 100."
+        />
+        <NumberField
+          id="exponent"
+          label="Rank-size number"
+          bind:value={country.exponent}
+          parse={parseDecimal}
+          format={(value) => value.toFixed(value === Math.round(value * 10) / 10 ? 1 : 2)}
+          min={LIMITS.exponent.min}
+          max={LIMITS.exponent.max}
+          help="1.0 is the plain rule."
+          problem="A number from 0 to 3."
+        />
+        <NumberField
+          id="count"
+          label="Cities to list"
+          bind:value={country.count}
+          parse={parseDecimal}
+          format={(value) => String(value)}
+          min={LIMITS.count.min}
+          max={LIMITS.count.max}
+          whole
+          inputmode="numeric"
+          help="From 1 to 50."
+          problem="A whole number from 1 to 50."
+        />
+      </div>
+
+      <p class="eu-help">{ruleSentence(tidy)} Based on <a href="/guide/">Orioni's city population calculator</a>.</p>
+    </section>
+
+    <section class="eu-card" aria-labelledby="names-title">
+      <h2 class="eu-card-title" id="names-title">
+        <span class="eu-step">3</span><Icon icon={faSignature} /> The names
+        {#if unnamed > 0}<span class="eu-count">{unnamed} unnamed</span>{/if}
+      </h2>
+
+      <label class="eu-field">
+        <span class="eu-label">Capital</span>
+        <select class="eu-select" value={tidy.capital} onchange={(event) => (country.capital = Number(event.currentTarget.value))}>
+          {#each result.cities as city (city.rank)}
+            <option value={city.rank}>{city.rank}. {city.label}</option>
+          {/each}
+        </select>
+        <span class="eu-help">The largest city, unless you say otherwise.</span>
+      </label>
+
       <label class="eu-field">
         <span class="eu-label">A list of names</span>
-        <textarea class="eu-textarea" rows="4" bind:value={pasted} autocomplete="off" spellcheck="false"></textarea>
+        <textarea class="eu-textarea" rows="3" bind:value={pasted} autocomplete="off" spellcheck="false" aria-describedby="names-help"></textarea>
+        <span class="eu-help" id="names-help">
+          Type names straight into the table, or paste a list here: one to a line, or with commas between. Loading a profile names the cities from the nation's
+          own place names.
+          {#if namesUrl}<a href={namesUrl} data-same-tab>Names</a> makes names in your nation's own sound.{/if}
+        </span>
       </label>
       <div class="eu-row">
         <button type="button" class="eu-btn" onclick={() => nameFromList(false)}>Name the unnamed</button>
         <button type="button" class="eu-btn" onclick={() => nameFromList(true)}>Rename all</button>
       </div>
-    </details>
+    </section>
   </form>
 
-  <section class="eu-card result" aria-labelledby="result-title">
-    <div class="eu-row top">
-      <h2 id="result-title" class="eu-kicker">{title}</h2>
-      <p>Urban population <strong class="eu-data">{formatNumber(result.urbanPopulation)}</strong></p>
-    </div>
+  <div class="results">
+    <section class="eu-card" aria-labelledby="result-title">
+      <div class="eu-row top">
+        <h2 class="eu-card-title" id="result-title"><Icon icon={faCity} /> {title}</h2>
+        <p>Urban population <strong class="eu-data">{formatNumber(result.urbanPopulation)}</strong></p>
+      </div>
 
-    <div class="eu-scroll">
-      <table>
-        <thead>
-          <tr>
-            <th scope="col">Rank</th>
-            <th scope="col">City</th>
-            <th scope="col" class="size">Size</th>
-            <th scope="col" class="number">Population</th>
-            <th scope="col" class="number share">Share</th>
-            <th scope="col"><span class="eu-visually-hidden">Capital</span></th>
-          </tr>
-        </thead>
-        <tbody>
-          {#each result.cities as city (city.rank)}
+      <div class="eu-scroll">
+        <table>
+          <thead>
             <tr>
-              <td class="eu-data rank">{city.rank}</td>
-              <td>
-                <input
-                  class="eu-input name"
-                  value={country.names[city.rank - 1] ?? ''}
-                  oninput={(event) => rename(city.rank, event.currentTarget.value)}
-                  placeholder={placeholderName(city.rank)}
-                  maxlength={LIMITS.name}
-                  autocomplete="off"
-                  spellcheck="false"
-                  aria-label="Name of city {city.rank}"
-                />
-              </td>
-              <td class="size" aria-hidden="true">
-                {#key replay}
-                  <span class="bar" style:--size={city.size} style:--wait="{Math.min(city.rank - 1, 8) * 22}ms"></span>
-                {/key}
-              </td>
-              <td class="eu-data number">{formatNumber(city.population)}<span class="share-under">{formatPercent(city.share, 1)}</span></td>
-              <td class="eu-data number share">{formatPercent(city.share, 1)}</td>
-              <td class="mark">{#if city.capital}<span class="capital"><Icon icon={faLandmark} /> <span class="word">Capital</span></span>{/if}</td>
+              <th scope="col">Rank</th>
+              <th scope="col">City</th>
+              <th scope="col" class="size">Size</th>
+              <th scope="col" class="number">Population</th>
+              <th scope="col" class="number share">Share</th>
+              <th scope="col"><span class="eu-visually-hidden">Capital</span></th>
             </tr>
-          {/each}
-        </tbody>
-      </table>
-    </div>
+          </thead>
+          <tbody>
+            {#each result.cities as city (city.rank)}
+              <tr>
+                <td class="eu-data rank">{city.rank}</td>
+                <td>
+                  <input
+                    class="eu-input name"
+                    value={country.names[city.rank - 1] ?? ''}
+                    oninput={(event) => rename(city.rank, event.currentTarget.value)}
+                    placeholder={placeholderName(city.rank)}
+                    maxlength={LIMITS.name}
+                    autocomplete="off"
+                    spellcheck="false"
+                    aria-label="Name of city {city.rank}"
+                  />
+                </td>
+                <td class="size" aria-hidden="true">
+                  {#key replay}
+                    <span class="bar" style:--size={city.size} style:--wait="{Math.min(city.rank - 1, 8) * 22}ms"></span>
+                  {/key}
+                </td>
+                <td class="eu-data number">{formatNumber(city.population)}<span class="share-under">{formatPercent(city.share, 1)}</span></td>
+                <td class="eu-data number share">{formatPercent(city.share, 1)}</td>
+                <td class="mark">{#if city.capital}<span class="capital"><Icon icon={faLandmark} /> <span class="word">Capital</span></span>{/if}</td>
+              </tr>
+            {/each}
+          </tbody>
+        </table>
+      </div>
 
-    <div class="eu-stack said" role="status">
-      <p>{listedSentence(result)}</p>
-      {#each said as note (note.id)}
-        {#if note.kind === 'problem'}
-          <p class="eu-error"><Icon icon={faTriangleExclamation} /> {note.text}</p>
-        {:else if note.kind === 'aside'}
-          <p><Icon icon={faCity} /> {note.text}</p>
-        {:else}
-          <p class="eu-muted">{note.text}</p>
-        {/if}
-      {/each}
-    </div>
+      <div class="eu-stack said" role="status">
+        <p>{listedSentence(result)}</p>
+        {#each said as note (note.id)}
+          {#if note.kind === 'problem'}
+            <p class="eu-error"><Icon icon={faTriangleExclamation} /> {note.text}</p>
+          {:else if note.kind === 'aside'}
+            <p><Icon icon={faCity} /> {note.text}</p>
+          {:else}
+            <p class="eu-muted">{note.text}</p>
+          {/if}
+        {/each}
+      </div>
+    </section>
 
-    <div class="eu-row">
-      <button type="button" class="eu-btn eu-btn--primary" data-click="bounce" onclick={() => copyWikitext(false)}><Icon icon={faCopy} /> Copy wikitext</button>
-      <button type="button" class="eu-btn" data-click="bounce" onclick={() => copyWikitext(true)}><Icon icon={faCopy} /> Copy wiki table</button>
-      <button type="button" class="eu-btn" data-click="bounce" onclick={saveCsv}><Icon icon={faDownload} /> Download CSV</button>
-    </div>
+    <section class="eu-card" aria-labelledby="picture-title">
+      <h2 class="eu-card-title" id="picture-title"><Icon icon={faImage} /> As a picture</h2>
+      <img class="picture" src={picture} alt={description} width="1200" height="630" loading="lazy" />
+      <!-- The picture itself, to keep: beside the picture. -->
+      <div class="eu-row">
+        <span class="eu-help">Download as</span>
+        <button type="button" class="eu-btn" data-click="bounce" onclick={() => download(svg, `${fileName}.svg`, 'image/svg+xml')}><Line icon={lineDownloadOutline} /> SVG</button>
+        <button type="button" class="eu-btn" data-click="bounce" onclick={() => savePicture('image/png')}><Line icon={lineDownloadOutline} /> PNG</button>
+        <button type="button" class="eu-btn" data-click="bounce" onclick={() => savePicture('image/webp')}><Line icon={lineDownloadOutline} /> WebP</button>
+        <label class="eu-field size-choice">
+          <span class="eu-visually-hidden">Size of the PNG or WebP</span>
+          <select class="eu-select" bind:value={pictureSize}>
+            {#each PICTURE_SIZES as size (size.id)}
+              <option value={size.id}>{size.name}, {size.width} × {size.height}</option>
+            {/each}
+          </select>
+        </label>
+      </div>
+    </section>
 
-    <ShareButtons
-      url={link}
-      {title}
-      text={`${summary(tidy, result)} Sized with ${siteName}, by Eurth.`}
-      {forumBody}
-      description={() => description}
-      picture={() => svgToPicture(svg, { width: 1200, height: 630 })}
-      heading={tidy.nation ? `Share ${tidy.nation}'s cities` : 'Share these cities'}
-      said={{ link: 'Link copied: the whole country is in it.', description: 'Description copied, city by city.' }}
-    />
+    <!-- Two cards, as in Governmint: "Save & share" keeps the result or passes it on; "Export"
+         hands it over as text, in the formats other places take. -->
+    <section class="eu-card" aria-labelledby="share-title">
+      <h2 class="eu-card-title" id="share-title"><Icon icon={faShareNodes} /> Save &amp; share</h2>
+      <ShareButtons
+        url={link}
+        {title}
+        text={`${summary(tidy, result)} Sized with ${siteName}, by Eurth.`}
+        forumBody={toMarkdown(tidy, result, link)}
+        description={() => description}
+        markdown={() => toMarkdown(tidy, result, link)}
+        picture={() => svgToPicture(svg, { width: 1200, height: 630 })}
+        heading={tidy.nation ? `Share ${tidy.nation}'s cities` : 'Share these cities'}
+        said={{ link: 'Link copied: the whole country is in it.', description: 'Description copied, city by city.' }}
+      >
+        <ProfileButtons profile={saved} onload={loaded} onerror={(errors) => toast(errors[0]?.message ?? "That file isn't a nation profile. Pick one that ends in .eurth.json.")} />
+      </ShareButtons>
+      <p class="eu-help">
+        The link holds the whole calculation, names included, so it brings these cities back exactly. The profile file carries your nation from one Eurth tool to
+        the next. Nothing is kept in this browser.
+      </p>
+      {#if cardUrl}<p><a class="eu-btn" href={cardUrl} data-same-tab>On to the country card <Line icon={lineArrowRight} /></a></p>{/if}
+    </section>
 
-    <div class="eu-row picture">
-      <label class="eu-field">
-        <span class="eu-label">Picture size</span>
-        <select class="eu-select" bind:value={pictureSize} disabled={pictureType === 'svg'}>
-          {#each PICTURE_SIZES as size (size.id)}
-            <option value={size.id}>{size.name}, {size.width} × {size.height}</option>
-          {/each}
-        </select>
-      </label>
-      <label class="eu-field">
-        <span class="eu-label">Format</span>
-        <select class="eu-select" bind:value={pictureType}>
-          <option value="png">PNG</option>
-          <option value="webp">WebP</option>
-          <option value="svg">SVG</option>
-        </select>
-      </label>
-      <button type="button" class="eu-btn" data-click="bounce" onclick={savePicture}><Icon icon={faDownload} /> Download picture</button>
-    </div>
-
-    <div class="eu-row">
-      <ProfileButtons profile={saved} onload={loaded} onerror={(errors) => toast(errors[0]?.message ?? "That file isn't a nation profile. Pick one that ends in .eurth.json.")} />
-      {#if cardUrl}<a class="eu-btn" href={cardUrl} data-same-tab>On to the country card</a>{/if}
-    </div>
-    <p class="eu-help">
-      The link holds the whole calculation. The profile file carries your nation from one Eurth tool to the next{cardUrl ? ', the country card included' : ''};
-      nothing is kept in this browser.
-    </p>
-  </section>
+    <section class="eu-card" aria-labelledby="export-title">
+      <h2 class="eu-card-title" id="export-title"><Icon icon={faFileExport} /> Export</h2>
+      <ExportPanel name={fileName} {formats} />
+    </section>
+  </div>
 </div>
 
 <style>
   .calculator {
     display: grid;
     grid-template-columns: minmax(0, 1fr) minmax(0, 1.6fr);
-    gap: var(--space-8);
+    gap: var(--space-6);
     align-items: start;
   }
 
-  .examples {
-    flex: 1 1 var(--space-16);
-  }
-
-  .controls > .eu-row {
-    align-items: end;
+  .controls,
+  .results {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-4);
+    min-width: 0;
   }
 
   .presets {
@@ -455,50 +515,11 @@
     align-items: start;
   }
 
-  .names {
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-3);
-    padding: 0 var(--space-4);
-    border: 1px solid var(--line-strong);
-    border-radius: var(--radius-md);
-  }
-
-  .names[open] {
-    padding-bottom: var(--space-4);
-  }
-
-  .names summary {
-    display: flex;
-    align-items: center;
-    gap: var(--space-2);
-    min-height: var(--size-target);
-    cursor: pointer;
-    list-style: none;
-  }
-
-  .names summary::-webkit-details-marker {
-    display: none;
-  }
-
-  .names[open] summary :global(svg) {
-    transform: rotate(90deg);
-  }
-
-  .names > :global(* + *) {
-    margin-top: var(--space-3);
-  }
-
-  .result {
-    gap: var(--space-5);
-  }
-
   .top {
     justify-content: space-between;
     align-items: baseline;
   }
 
-  .top h2,
   .top p,
   .said p {
     margin: 0;
@@ -601,19 +622,26 @@
     transition: none;
   }
 
+  .picture {
+    display: block;
+    width: 100%;
+    height: auto;
+    border-radius: var(--radius-md);
+  }
+
+  .size-choice {
+    flex: 1 1 var(--space-16);
+  }
+
   @media (max-width: 900px) {
     .calculator {
-      grid-template-columns: minmax(0, 1fr);
-    }
-
-    .settings {
       grid-template-columns: minmax(0, 1fr);
     }
   }
 
   @media (max-width: 640px) {
-    .result {
-      padding: var(--space-4);
+    .settings {
+      grid-template-columns: minmax(0, 1fr);
     }
 
     td,

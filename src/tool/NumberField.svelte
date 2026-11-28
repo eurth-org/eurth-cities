@@ -6,6 +6,7 @@
    */
   import { faTriangleExclamation } from '@fortawesome/free-solid-svg-icons';
   import Icon from '@eurth/style/components/Icon.svelte';
+  import { untrack } from 'svelte';
 
   let {
     id,
@@ -41,7 +42,8 @@
     element?: HTMLInputElement;
   } = $props();
 
-  let text = $state(format(value));
+  // Drawn with the number from the first moment, before any script has run in the browser.
+  let text = $state(untrack(() => format(value)));
   let focused = $state(false);
   let bad = $state(false);
 

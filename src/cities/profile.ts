@@ -35,13 +35,15 @@ import { fromLink, toLink } from './link';
 import { cleanName, cleanNames, cleanState, LIMITS, SHEET, type CitiesState } from './model';
 import { fillNames } from './names';
 
-export interface CityEntry {
+// Types, not interfaces: a section may carry keys the schema doesn't name, and @eurth/profile's
+// own type for it says so with an index signature, which only a type alias satisfies.
+export type CityEntry = {
   name: string;
   population?: number;
   capital?: boolean;
-}
+};
 
-export interface CitiesSection {
+export type CitiesSection = {
   link?: string;
   summary?: string;
   updated?: string;
@@ -50,7 +52,7 @@ export interface CitiesSection {
   largestShare?: number;
   exponent?: number;
   list?: CityEntry[];
-}
+};
 
 /** The longest link and summary the profile accepts. */
 export const MAX_LINK_LENGTH = 4000;

@@ -95,3 +95,27 @@ export function dressGuide(html: string, outbound: (href: string) => string = (h
     .replace(/<table>/g, () => `<div class="eu-scroll" tabindex="0" role="group" aria-label="Table ${(tables += 1)}"><table>`)
     .replace(/<\/table>/g, '</table></div>');
 }
+
+export interface GuideSection {
+  /** The heading's address on the page. */
+  id: string;
+  /** The heading's words. */
+  label: string;
+  /** The section's HTML, heading included. */
+  html: string;
+}
+
+/**
+ * The guide's HTML cut at its second-level headings, so the page can set pictures between the
+ * sections. `intro` is whatever comes before the first heading.
+ */
+export function splitGuide(html: string): { intro: string; sections: GuideSection[] } {
+  const parts = html.split(/(?=<h2[\s>])/);
+  const intro = /^<h2[\s>]/.test(parts[0] ?? '') ? '' : (parts.shift() ?? '');
+  const sections = parts.map((part) => {
+    const found = /^<h2(?:[^>]*\bid="([^"]*)")?[^>]*>([\s\S]*?)<\/h2>/.exec(part);
+    const label = (found?.[2] ?? '').replace(/<[^>]+>/g, '').trim();
+    return { id: found?.[1] || headingId(label), label, html: part };
+  });
+  return { intro, sections };
+}

@@ -1,0 +1,50 @@
+---
+// Examples: one invented country of each kind the guide describes, each a tile that opens in
+// the calculator. The pictures and the links are made at build time by the calculator's own
+// code, so they can never drift apart.
+import Line from '@eurth/style/components/Line.astro';
+import Page from '@eurth/style/components/Page.astro';
+import PageHead from '@eurth/style/components/PageHead.astro';
+import { lineArrowRight } from '@eurth/style/line';
+import { site } from '../../eurth.config.mjs';
+import mark from '../assets/mark.svg?raw';
+import { EXAMPLES } from '../cities/examples';
+import Thanks from '../components/Thanks.astro';
+import { alt, open, picture } from './_art';
+---
+
+<Page
+  site={site}
+  title="Example countries"
+  description="Six invented countries to start from: by the sheet, a primate port, a federation of equals, a realm before industry, a planned capital and a city-state."
+  crumbs={[{ name: 'Examples', path: '/examples/' }]}
+>
+  <Fragment slot="mark" set:html={mark} />
+  <PageHead site={site} kicker="Examples" title="Example countries">
+    <Fragment slot="lead">
+      One country of each kind, all of them invented. Open one in the <a href="/">calculator</a> and change what you like; the <a href="/guide/">guide</a> says
+      why each looks the way it does.
+    </Fragment>
+  </PageHead>
+  <ul class="eu-gallery">
+    {
+      EXAMPLES.map((example) => (
+        <li>
+          <a class="eu-tile" href={open(example.state)}>
+            <div class="eu-tile-art">
+              <img src={picture(example.state, site.host)} alt={alt(example.state)} width="1200" height="630" loading="lazy" />
+            </div>
+            <div class="eu-tile-words">
+              <h2>{example.title}</h2>
+              <p>{example.blurb}</p>
+              <span class="eu-tile-go">
+                Open in the calculator <Line icon={lineArrowRight} />
+              </span>
+            </div>
+          </a>
+        </li>
+      ))
+    }
+  </ul>
+  <Thanks slot="thanks" />
+</Page>
