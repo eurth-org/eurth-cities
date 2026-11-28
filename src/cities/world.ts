@@ -122,3 +122,44 @@ export function stateFromCountry(c: Country): CitiesState {
     capital: 1,
   });
 }
+
+/** The World Bank's formal names, as people say them. */
+const COMMON_NAMES: Readonly<Record<string, string>> = {
+  'Bahamas, The': 'The Bahamas',
+  'Congo, Dem. Rep.': 'DR Congo',
+  'Congo, Rep.': 'Congo',
+  "Cote d'Ivoire": 'Côte d’Ivoire',
+  'Egypt, Arab Rep.': 'Egypt',
+  'Gambia, The': 'The Gambia',
+  'Hong Kong SAR, China': 'Hong Kong',
+  'Iran, Islamic Rep.': 'Iran',
+  "Korea, Dem. People's Rep.": 'North Korea',
+  'Korea, Rep.': 'South Korea',
+  'Kyrgyz Republic': 'Kyrgyzstan',
+  'Lao PDR': 'Laos',
+  'Macao SAR, China': 'Macao',
+  'Puerto Rico (US)': 'Puerto Rico',
+  'Russian Federation': 'Russia',
+  'Slovak Republic': 'Slovakia',
+  'Somalia, Fed. Rep.': 'Somalia',
+  'Syrian Arab Republic': 'Syria',
+  Turkiye: 'Türkiye',
+  'Venezuela, RB': 'Venezuela',
+  'Viet Nam': 'Vietnam',
+  'Yemen, Rep.': 'Yemen',
+};
+
+/** A country's everyday name: "South Korea" for "Korea, Rep.". */
+export function commonName(c: Pick<Country, 'name'>): string {
+  return COMMON_NAMES[c.name] ?? c.name.replace(/,.*$/, '').replace(/\s*\(.*\)$/, '');
+}
+
+/**
+ * The few facts the calculator page carries for its hint under the largest city's share:
+ * each sizeable country's everyday name and share, and nothing else of the snapshot.
+ */
+export function shareHints({ minPopulation = 3_000_000 }: { minPopulation?: number } = {}): [name: string, share: number][] {
+  return COUNTRIES.filter((c) => c.population >= minPopulation).map((c) => [commonName(c), c.largestShare]);
+}
+
+export { nearestHint } from './world-hints';

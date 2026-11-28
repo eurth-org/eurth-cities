@@ -1,0 +1,55 @@
+---
+// The glossary: each term has an id to link to, and the whole set is given to search engines
+// as a DefinedTermSet. The terms themselves are in src/content/glossary.ts.
+import { definedTermSet } from '@eurth/style/build';
+import Page from '@eurth/style/components/Page.astro';
+import { site } from '../../eurth.config.mjs';
+import { GLOSSARY, GLOSSARY_UPDATED, term } from '../content/glossary';
+
+const name = 'Glossary of city and population terms';
+const updated = new Date(`${GLOSSARY_UPDATED}T12:00:00Z`).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
+---
+
+<Page
+  site={site}
+  title={name}
+  description="Thirty words about cities and populations, each in a sentence or two: the rank-size rule, Zipf's law, primate city, urbanisation, conurbation, megacity and more."
+  crumbs={[{ name: 'Glossary', path: '/glossary/' }]}
+  jsonld={[definedTermSet(site, { name, path: '/glossary/', terms: GLOSSARY.map(({ id, term: word, definition }) => ({ id, term: word, definition })) })]}
+>
+  <article class="eu-prose">
+    <p class="eu-kicker">Glossary</p>
+    <h1>{name}</h1>
+    <p class="eu-lead">
+      The words the calculator and the guide use, in plain English. The <a href="/guide/">guide</a> has the argument and the sources; the
+      <a href="/">calculator</a> puts them to work.
+    </p>
+    <dl>
+      {
+        GLOSSARY.map((entry) => (
+          <>
+            <dt id={entry.id}>{entry.term}</dt>
+            <dd>
+              {entry.definition}
+              {entry.also && <span class="eu-muted"> Also: {entry.also.join(', ')}.</span>}
+              {entry.see && (
+                <span class="eu-muted">
+                  {' '}
+                  See also{' '}
+                  {entry.see.map((id, i) => (
+                    <>
+                      {i > 0 && (i === entry.see!.length - 1 ? ' and ' : ', ')}
+                      <a href={`#${id}`}>{term(id)?.term.toLowerCase()}</a>
+                    </>
+                  ))}
+                  .
+                </span>
+              )}
+            </dd>
+          </>
+        ))
+      }
+    </dl>
+    <p class="eu-muted">Last updated <time datetime={GLOSSARY_UPDATED}>{updated}</time>.</p>
+  </article>
+</Page>

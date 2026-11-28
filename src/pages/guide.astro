@@ -1,0 +1,67 @@
+---
+// The guide: the subject explained well, with sources and the day it was last brought up to
+// date. The text is Markdown (src/content/guide.md); search engines get the breadcrumb and the
+// article's date as structured data.
+import { article, ref } from '@eurth/style/build';
+import Page from '@eurth/style/components/Page.astro';
+import { site } from '../../eurth.config.mjs';
+import { compiledContent, frontmatter, getHeadings } from '../content/guide.md';
+import { dressGuide } from '../content/guide';
+
+// Links out carry ?ref=, citations link to their sources, tables scroll: see dressGuide().
+const html = dressGuide(await compiledContent(), (href) => ref(href, site.host));
+const sections = getHeadings().filter((heading) => heading.depth === 2);
+const updated = new Date(frontmatter.updated).toISOString().slice(0, 10);
+const updatedText = new Date(`${updated}T12:00:00Z`).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
+---
+
+<Page
+  site={site}
+  title="City sizes explained"
+  description={frontmatter.description}
+  crumbs={[{ name: 'Guide', path: '/guide/' }]}
+  jsonld={[article(site, { headline: frontmatter.title, path: '/guide/', description: frontmatter.description, updated })]}
+>
+  <article class="eu-prose">
+    <p class="eu-kicker">Guide</p>
+    <h1>{frontmatter.title}</h1>
+    <nav class="contents" aria-label="On this page">
+      <ul>
+        {
+          sections.map((heading) => (
+            <li>
+              <a href={`#${heading.slug}`}>{heading.text}</a>
+            </li>
+          ))
+        }
+      </ul>
+    </nav>
+    <Fragment set:html={html} />
+    <p class="eu-muted">
+      Last updated <time datetime={updated}>{updatedText}</time>. Ready to try it? Open the <a href="/">calculator</a>, or look a word up in the
+      <a href="/glossary/">glossary</a>.
+    </p>
+  </article>
+</Page>
+
+<style>
+  .contents ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 var(--space-5);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .contents li {
+    margin: 0;
+  }
+
+  .contents a {
+    display: inline-flex;
+    align-items: center;
+    min-height: var(--size-target);
+    min-width: var(--size-target);
+  }
+</style>

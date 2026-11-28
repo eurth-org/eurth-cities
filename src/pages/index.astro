@@ -1,0 +1,115 @@
+---
+// The calculator, and under it what search engines and newcomers both want: what it is, how
+// it works, and answers to the usual questions (also given to search engines as structured data).
+import { resolveColors } from '@eurth/style';
+import { faqPage, findTool, hasLaunched, webApplication } from '@eurth/style/build';
+import Page from '@eurth/style/components/Page.astro';
+import tokens from '@eurth/style/tokens.json';
+import { site } from '../../eurth.config.mjs';
+import { shareHints, shareSpread } from '../cities/world';
+import Calculator from '../tool/Calculator.svelte';
+
+// The picture's colours, as plain values from the same tokens the page is drawn with (Night).
+const c = resolveColors(tokens, 'dark');
+const colors = { surface: c.surface!, raised: c['surface-raised']!, ink: c.ink!, muted: c['ink-muted']!, bar: c['accent-fill']!, line: c.line! };
+const fonts = { sans: tokens.type.families.sans, mono: tokens.type.families.mono };
+
+// Other tools are named only once their doors have opened, as of the moment this site is built.
+const open = (id: string): string | undefined => {
+  const tool = findTool(id);
+  return tool && hasLaunched(tool) ? tool.url : undefined;
+};
+
+const spread = shareSpread();
+
+const faq = [
+  {
+    q: 'Is Cities free?',
+    a: 'Yes. There is no account, no watermark and no paid tier. It is made by the Eurth worldbuilding community for anyone who needs it.',
+  },
+  {
+    q: 'How does the calculator size the cities?',
+    a: 'It multiplies the total population by the urbanisation to get the urban population, gives the largest city 28% of that, and makes the city of rank n one n-th the size of the largest: the second city half, the third a third. That is the rank-size rule. The 28%, the power of n and the number of cities can all be changed.',
+  },
+  {
+    q: 'Why 28%?',
+    a: `It is the setting of Orioni's original spreadsheet, and it holds up: across ${spread.count} real countries, the largest city holds a middle value of ${spread.median}% of the urban population. Small countries run higher, large and federal ones much lower.`,
+  },
+  {
+    q: 'What urbanisation should I use?',
+    a: 'About 8% for a medieval realm, 10 to 15% for an early modern kingdom, 30% for a trading republic, 35 to 50% for an industrialising nation and 60 to 85% for a modern one. The guide has the figures behind these.',
+  },
+  {
+    q: 'Where are my cities saved?',
+    a: 'In their link. The link holds the whole calculation, names included, so copying the link is saving it. You can also download a CSV or a picture, or save your nation as a profile file that the other Eurth tools can read. Nothing is kept in your browser or on a server.',
+  },
+  {
+    q: 'Can I use the numbers on a wiki?',
+    a: 'Yes. "Copy wikitext" gives a Largest cities template call for the first 20 cities, and "Copy wiki table" a plain sortable table with all of them, ready to paste into IIWiki or any MediaWiki site.',
+  },
+  {
+    q: 'Does it work offline, and on a phone?',
+    a: 'Yes to both. After the first visit the site keeps a copy of itself on your device and opens without a connection.',
+  },
+];
+---
+
+<Page
+  site={site}
+  jsonld={[
+    webApplication(site, {
+      featureList: ['City populations by the rank-size rule', 'Presets for primate, typical and balanced countries', 'Wikitext, CSV and picture exports', 'A link that holds the calculation', 'Nation profile file'],
+    }),
+    faqPage(faq),
+  ]}
+>
+  <div class="eu-stack">
+    <header class="eu-stack intro">
+      <p class="eu-kicker">City population calculator</p>
+      <h1>How big should your cities be?</h1>
+      <p class="eu-lead">Enter a population and how urban it is, and get your country's largest cities, sized the way real ones are. Free, in your browser, no account needed.</p>
+    </header>
+
+    <!-- client:load draws the calculator as real HTML first, then wakes it up. -->
+    <Calculator client:load siteName={site.name} siteUrl={site.url} host={site.host} namesUrl={open('names')} cardUrl={open('card')} colors={colors} fonts={fonts} hints={shareHints()} />
+
+    <section class="eu-prose">
+      <h2>How it works</h2>
+      <ol>
+        <li><strong>Urban population</strong> = total population × urbanisation.</li>
+        <li><strong>The largest city</strong> = 28% of the urban population.</li>
+        <li><strong>Every other city</strong> = the largest city ÷ its rank: the second is half the first, the third a third, the tenth a tenth.</li>
+      </ol>
+      <p>
+        That is the rank-size rule, and it is how <a href="/guide/">Orioni's city population calculator</a>, a spreadsheet Eurth's members have used for years, has
+        always done it. This page gives the same numbers to the person. Change the three settings to bend the rule: a primate city that towers over the rest, or a
+        balanced country of near-equals.
+      </p>
+      <p>
+        New to this? The <a href="/guide/">guide</a> explains the rule, what urbanisation was in each era and when real countries break the pattern, with sources.
+        The <a href="/glossary/">glossary</a> has the words. And when the cities look right, give them a country: <a href="https://eurth.org">Eurth</a> has a world
+        for it to live in.
+      </p>
+
+      <h2>Questions</h2>
+      <dl>
+        {
+          faq.map((item) => (
+            <>
+              <dt>{item.q}</dt>
+              <dd>{item.a}</dd>
+            </>
+          ))
+        }
+      </dl>
+    </section>
+  </div>
+
+  <Fragment slot="inspirations">Cities is based on Orioni's city population calculator, a spreadsheet, and takes after Flagwright and Governmint.</Fragment>
+</Page>
+
+<style>
+  .intro {
+    gap: var(--space-2);
+  }
+</style>

@@ -91,3 +91,19 @@ export const ERAS: readonly Era[] = [
 export function erasFor(urbanisation: number): Era[] {
   return ERAS.filter((era) => urbanisation >= era.from && urbanisation <= era.to);
 }
+
+const article = (phrase: string): string => (/^[aeiou]/i.test(phrase) ? `an ${phrase}` : `a ${phrase}`);
+
+/**
+ * One line for under the urbanisation box: what kind of country this share suits.
+ * "Typical of a medieval realm or an early modern kingdom."
+ */
+export function eraHint(urbanisation: number): string {
+  const kinds = erasFor(urbanisation).map((era) => article(era.label.charAt(0).toLowerCase() + era.label.slice(1)));
+  if (kinds.length === 1) return `Typical of ${kinds[0]}.`;
+  if (kinds.length > 1) return `Typical of ${kinds.slice(0, -1).join(', ')} or ${kinds[kinds.length - 1]}.`;
+  if (urbanisation <= 0) return 'Nobody in a town at all.';
+  if (urbanisation < 5) return 'Fewer townsfolk than almost any country with towns.';
+  if (urbanisation < 100) return 'More urban than almost any real country short of a city-state.';
+  return '';
+}

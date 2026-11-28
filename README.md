@@ -4,7 +4,16 @@
 
 How big should your cities be? Cities is a free online city population calculator for worldbuilders: give it a country's population and how many of its people live in towns, and it sizes the ten (or fifty) largest cities by the rank-size rule. It is the web version of Orioni's city population calculator, a Google Sheet that Eurth's members have used for years, and it will live at cities.eurth.org. Made by [Eurth](https://eurth.org), a worldbuilding and roleplay community since 2004.
 
-Status: the engine, its tests, the guide and the data are written. The site itself waits for version 1.0.0 of [@eurth/style](https://github.com/eurth-org/eurth-style), the shared look of Eurth's tools. See the [roadmap](roadmap.md) for exactly where things stand, what each release added and what's not planned.
+Status: built and waiting for its door. The calculator, the guide and the glossary are done and pass every check of the [Eurth tools handbook](https://style.eurth.org/handbook/); the site goes live on 13 December through the launch workflow. See the [roadmap](roadmap.md) for what's next, what each release added and what's not planned.
+
+## Using it
+
+1. Type your country's total population and its urbanisation, the share of people who live in towns and cities. A line under the box says what kind of country that share suits.
+2. Choose a kind of country (primate city, typical, balanced), or set the largest city's share and the rank-size number yourself.
+3. Name the cities in the table, paste a list of names, or load your nation's profile file. Choose which city is the capital.
+4. Take the result away: wikitext for IIWiki, a CSV, a picture, a written description, a link that holds everything, or the profile file for the other Eurth tools.
+
+Nothing is stored anywhere: the link is the save.
 
 ## The method
 
@@ -35,9 +44,13 @@ The 28%, the power of n (1.0) and the number of cities (10, up to 50) are settin
 | The guide, with its sources | `src/content/guide.md` (read by `src/content/guide.ts`) |
 | The glossary | `src/content/glossary.ts` |
 | What to type for urbanisation, by era | `src/content/eras.ts` |
-| Tests | `tests/` |
+| The picture: a bar chart as SVG | `src/cities/chart.ts` |
+| The calculator itself, a Svelte component | `src/tool/Calculator.svelte`, `src/tool/NumberField.svelte` |
+| The pages | `src/pages/` |
+| The site's name, address and pages | `eurth.config.mjs` |
+| Tests | `tests/` (`shell.test.js` runs the suite's shared checks on the built site) |
 
-The engine in `src/cities/` is plain TypeScript with no browser or framework in it: a country's cities are data, and every export is a function of that data.
+The engine in `src/cities/` is plain TypeScript with no browser or framework in it: a country's cities are data, and every export is a function of that data. The site is Astro with one Svelte component, and takes its whole look and shell (header, footer, theme switch, share dialog, offline copy) from [@eurth/style](https://github.com/eurth-org/eurth-style); nothing here has a colour, font or spacing of its own.
 
 ## The link
 
@@ -55,25 +68,32 @@ Cities owns the `cities` section of the [Eurth profile](https://github.com/eurth
 
 ## Development
 
-Node 22 or later.
+Node 22.23.4 or later (Astro asks for it; CI runs Node 26).
 
 ```bash
 npm install
 ```
 
 ```bash
-npm test
+npm run dev
 ```
+
+Before every push, in this order (the tests read the built site):
 
 ```bash
-npm run check
+npm run check && npm run build && npm test && npm run axe
 ```
 
-`npm run data` refreshes the World Bank snapshot in `src/data/` (it asks the World Bank's public API; nothing else in this repo talks to the network).
+`npm run preview` builds the site and serves it with its real headers (`wrangler dev`). `npm run images` remakes the icons and the sharing image in `public/` with the Chrome on your machine. `npm run data` refreshes the World Bank snapshot in `src/data/`; it asks the World Bank's public API, and nothing else in this repo talks to the network.
 
 ## Deployment
 
-Not yet: until its door opens the site doesn't exist. It will be a Cloudflare Worker serving static assets on cities.eurth.org, deployed by a scheduled launch workflow, as the [handbook](https://github.com/eurth-org/eurth-style) sets out.
+Cities is a Cloudflare Worker that serves static files (`dist/`) on cities.eurth.org: no Worker code, so it runs free (`wrangler.jsonc`).
+
+- **Until the door opens, the site doesn't exist.** Pushes to `main` are checked and tested, not deployed.
+- **The launch** (`.github/workflows/launch.yml`) starts at 22:30 UTC on 12 December 2026, builds the site as it will be at the door's time, waits for the time in `LAUNCH_AT` (00:00 on 13 December in Brussels) and deploys, which creates the custom domain. If the scheduled run hasn't started by 22:45 UTC, start it by hand from the Actions tab. Delete the workflow once the site is live.
+- **After that** every green push to `main` deploys, and the nightly run (`nightly.yml`) takes new 1.x releases of @eurth/style and @eurth/profile, rebuilds, and deploys if anything changed.
+- Deploying needs the organisation's `CLOUDFLARE_API_TOKEN` secret; without it the step is skipped with a warning.
 
 ## Licence
 

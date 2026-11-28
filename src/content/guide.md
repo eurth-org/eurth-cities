@@ -1,6 +1,6 @@
 ---
-title: "How big should your cities be? A guide to the rank-size rule, primate cities and urbanisation"
-description: "How city sizes work in real countries, and how to use that in a made-up one: the rank-size rule and Zipf's law, primate cities, urbanisation by era and by region, and the countries that break the pattern. With sources."
+title: "City sizes explained: the rank-size rule, primate cities and urbanisation"
+description: "How city sizes work in real countries, and how to use that in an invented one: the rank-size rule, primate cities, and urbanisation by era and region. With sources."
 updated: 2026-11-14
 ---
 

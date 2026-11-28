@@ -75,7 +75,8 @@ describe('the guide', () => {
   it('has a title, a description and the day it was last updated', () => {
     expect(meta.title.length).toBeGreaterThan(20);
     expect(meta.description.length).toBeGreaterThan(80);
-    expect(meta.description.length).toBeLessThanOrEqual(300);
+    // The handbook asks for a description of 50 to 200 characters on every page.
+    expect(meta.description.length).toBeLessThanOrEqual(200);
     expect(meta.updated).toMatch(/^\d{4}-\d{2}-\d{2}$/);
   });
 

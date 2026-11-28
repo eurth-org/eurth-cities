@@ -62,3 +62,36 @@ export function guideSources(body: string): string[] {
     .map((line) => /^\d+\. (.+)$/.exec(line)?.[1])
     .filter((line): line is string => typeof line === 'string');
 }
+
+/**
+ * What the guide's HTML needs once the Markdown has been turned into it, done at build time so
+ * the guide itself stays plain Markdown:
+ *
+ *   - links to other websites go through `outbound` (the suite adds ?ref=<our host> to them);
+ *   - a citation such as [12] becomes a link to source 12, and each source gets an address;
+ *   - a table sits in a box that scrolls sideways on a narrow screen and can be reached by keyboard.
+ *
+ * The HTML is the site's own, made from guide.md: nothing a visitor typed passes through here.
+ */
+export function dressGuide(html: string, outbound: (href: string) => string = (href) => href): string {
+  const at = html.search(/<h2[^>]*>\s*Sources\s*<\/h2>/);
+  let text = at < 0 ? html : html.slice(0, at);
+  let sources = at < 0 ? '' : html.slice(at);
+
+  // Citations, in running text only: never inside a tag.
+  text = text
+    .split(/(<[^>]+>)/)
+    .map((part) => (part.startsWith('<') ? part : part.replace(/\[(\d{1,3})\]/g, '<a class="cite" href="#source-$1" aria-label="Source $1">[$1]</a>')))
+    .join('');
+
+  // Each source in the numbered list gets the address its citations point to.
+  let n = 0;
+  const list = /<ol[^>]*>[\s\S]*?<\/ol>/.exec(sources);
+  if (list) sources = sources.replace(list[0], list[0].replace(/<li>/g, () => `<li id="source-${(n += 1)}">`));
+
+  let tables = 0;
+  return (text + sources)
+    .replace(/<a href="(https:\/\/[^"]+)"/g, (_, href: string) => `<a href="${outbound(href.replace(/&amp;/g, '&')).replace(/&/g, '&amp;')}"`)
+    .replace(/<table>/g, () => `<div class="eu-scroll" tabindex="0" role="group" aria-label="Table ${(tables += 1)}"><table>`)
+    .replace(/<\/table>/g, '</table></div>');
+}
