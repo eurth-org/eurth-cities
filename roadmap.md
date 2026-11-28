@@ -13,7 +13,7 @@ The tool is built: engine, data, content and site, to the handbook as of @eurth/
 ## Next
 
 1. **Launch, 13 December 2026.** The launch workflow starts at 22:30 UTC on 12 December and deploys at 00:00 Brussels time. If it hasn't started by 22:45 UTC, run it by hand. Afterwards: delete `.github/workflows/launch.yml`, check the live site, and submit the sitemap in Search Console.
-2. **Check the wikitext against IIWiki's Template:Largest cities of Orioni.** IIWiki sits behind a bot check, so the export follows Wikipedia's `{{Largest cities}}` parameters from memory. Orioni to paste the template's source, or confirm the output works on IIWiki.
+2. **See the wikitext render on IIWiki once.** The export now follows IIWiki's `{{Largest cities}}` template as its documentation lays it out (Orioni pasted it on 28 November 2026): the same parameters in the same order, `kind` set to "cities", `class` left empty, pictures for the first four cities only. It has not been pasted into a real IIWiki page yet.
 3. **Spot-check the guide's city figures** in the Primate cities and "break the pattern" sections against the census pages behind source 11: they were gathered by a research pass and rounded on purpose ("about eight times"), but not each read by hand.
 4. **The profile's extra fields.** [eurth-org/eurth-profile#1](https://github.com/eurth-org/eurth-profile/pull/1) proposes `cities.population`, `cities.largestShare` and `cities.exponent`. Cities writes and reads them already (unknown keys are valid), and works without them; once merged, nothing here needs to change.
 5. **Read a Names link directly**, once Names has published its link format. For now: paste a list, or load the profile file.
@@ -40,7 +40,7 @@ The first version. Not deployed anywhere until 13 December.
 - **Hints from the real world:** what kind of country an urbanisation suits, and which real country has a largest city of about that share.
 - **Plain notes:** when the listed cities would hold more people than live in towns, how many cities fit; where the other town dwellers live.
 - **Save & share:** the link, which holds the whole calculation in a readable, versioned query string; the picture; a written description; Markdown; and the suite's share window.
-- **Export:** the cities as text, to read, copy or download: Markdown for the forum, wikitext (a `{{Largest cities}}` call for the first 20 cities), a plain sortable wiki table with all of them, and CSV.
+- **Export:** the cities as text, to read, copy or download: Markdown for the forum, wikitext (IIWiki's `{{Largest cities}}` template filled in for the first 20 cities, laid out as its documentation has it), a plain sortable wiki table with all of them, and CSV.
 - **The picture:** a bar chart of the cities, to download as SVG, or as PNG or WebP in the suite's six sizes.
 - **Random:** a country out of the hat, with invented names; it asks before replacing your work.
 - **The profile file:** loads a nation and saves the `cities` section (inputs, settings, named cities), leaving every other section as it was.

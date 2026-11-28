@@ -121,8 +121,8 @@
       type: 'text/plain',
       help:
         tidy.count > TEMPLATE_MAX
-          ? `For IIWiki: a Largest cities template. It shows ${TEMPLATE_MAX} cities at most, so the rest are left out; the wiki table has them all.`
-          : 'For IIWiki: a Largest cities template. Save it as "Template:Largest cities of" your nation, then fill in the regions and pictures there.',
+          ? `For IIWiki: the Largest cities template, filled in. It shows ${TEMPLATE_MAX} cities at most, so the rest are left out; the wiki table has them all.`
+          : 'For IIWiki: the Largest cities template, filled in. Paste it into your country\'s page, then add the regions and pictures there.',
       make: () => largestCitiesTemplate(tidy, result, { link }),
     },
     {
