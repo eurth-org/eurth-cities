@@ -12,6 +12,11 @@ export const site = defineSite({
   title: 'Cities: free online city population calculator for worldbuilders',
   description: 'A free online city population calculator for worldbuilders: enter a population and how urban it is, and size your largest cities by the rank-size rule. No account needed.',
   tagline: 'How big your cities should be',
+  // What the About window says Cities does (HANDBOOK.md, Shell). No `keys`: Cities has no keyboard shortcuts of its own.
+  about: [
+    "Type a country's total population and how much of it lives in towns, and Cities sizes its largest cities by the rank-size rule: the second is half the first, the third a third. It is Orioni's spreadsheet as a web page, and matches it to the person.",
+    'Start from one of six examples, or press Random. Cities says which era an urbanisation suits, which real country has a largest city as dominant as yours, and when the list asks for more townsfolk than there are. Name the cities, choose a capital and export them for the forum, a wiki or a spreadsheet.',
+  ],
   pages: [
     { href: '/', label: 'Calculator' },
     { href: '/examples/', label: 'Examples' },

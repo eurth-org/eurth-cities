@@ -46,6 +46,7 @@ The first version. Not deployed anywhere until 13 December.
 - **The profile file:** loads a nation and saves the `cities` section (inputs, settings, named cities), leaving every other section as it was.
 - **Six example countries** on a page of their own, one of each kind: by the sheet, a primate port, a federation of equals, a realm before industry, a planned capital, a city-state. Each opens in the calculator.
 - **The guide:** the rank-size rule and Zipf's law, how big the largest city is, primate cities, urbanisation by era and by region, and the countries that break the pattern, with 23 sources and eight pictures that open in the calculator. **The glossary:** 30 terms, eight with a picture.
+- **About, in its own words** (2 December 2026): the About window that @eurth/style 1.15 puts on every page now says what Cities does in two paragraphs written for it (`about` in `eurth.config.mjs`), where the search description stood in before. Cities has no keyboard shortcuts of its own, so it lists none.
 - **A mark of its own:** three towers in rank-size proportion (one, a half, a third), the Eurth yurt on the tallest. It is the favicon, the home-screen icon and the mark on the sharing image.
 - **Real countries:** a snapshot of 153 countries from the World Bank, refreshed with `npm run data`. Tests hold the guide's figures to it.
 - **Signature touch:** the bars grow from the left, largest first. **Easter egg:** an urbanisation of 100%.
