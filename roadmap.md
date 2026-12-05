@@ -12,6 +12,7 @@ The tool is built: engine, data, content and site, to the handbook as of @eurth/
 
 ## Next
 
+- **The launch holds its own door (5 December 2026).** GitHub starts scheduled runs hours late, so `launch.yml` is now scheduled every half hour from noon on 11 December to noon on 13 December, and the suite's doorkeeper (`@eurth/style` 1.16.0) lets the first run that arrives hold the door and open it at 00:00 on the minute. Nothing to do by hand on the night. Still to do once: a rehearsal, `gh workflow run launch.yml -f rehearsal=+4`, which walks the whole path with a pretend door and deploys nothing.
 1. **Launch, 13 December 2026.** The launch workflow starts at 22:30 UTC on 12 December and deploys at 00:00 Brussels time. If it hasn't started by 22:45 UTC, run it by hand. Afterwards: delete `.github/workflows/launch.yml`, check the live site, and submit the sitemap in Search Console.
 2. **See the wikitext render on IIWiki once.** The export now follows IIWiki's `{{Largest cities}}` template as its documentation lays it out (Orioni pasted it on 28 November 2026): the same parameters in the same order, `kind` set to "cities", `class` left empty, pictures for the first four cities only. It has not been pasted into a real IIWiki page yet.
 3. **Spot-check the guide's city figures** in the Primate cities and "break the pattern" sections against the census pages behind source 11: they were gathered by a research pass and rounded on purpose ("about eight times"), but not each read by hand.
